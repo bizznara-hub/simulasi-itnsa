@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Modul A v5 - LKS ITNS 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#1e2530;--bg4:#252d38;
+  --b:rgba(255,255,255,0.07);--b2:rgba(255,255,255,0.13);--b3:rgba(255,255,255,0.22);
+  --tx:#e6edf3;--tx2:#8b949e;--tx3:#6e7681;
+  --grn:#3fb950;--grn-bg:rgba(63,185,80,0.1);--grn-b:rgba(63,185,80,0.35);
+  --blu:#58a6ff;--blu-bg:rgba(88,166,255,0.1);--blu-b:rgba(88,166,255,0.3);
+  --amb:#e3b341;--amb-bg:rgba(227,179,65,0.1);--amb-b:rgba(227,179,65,0.3);
+  --red:#f85149;--red-bg:rgba(248,81,73,0.1);--red-b:rgba(248,81,73,0.3);
+  --pur:#bc8cff;--pur-bg:rgba(188,140,255,0.1);--pur-b:rgba(188,140,255,0.3);
+  --mono:'Courier New',monospace;
+}
+body{background:var(--bg);color:var(--tx);font-family:-apple-system,'Segoe UI',sans-serif;font-size:13px;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+
+/* HEADER */
+.hdr{background:var(--bg2);border-bottom:1px solid var(--b);padding:8px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.hdr-badge{background:var(--blu-bg);border:1px solid var(--blu-b);color:var(--blu);font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px;letter-spacing:.07em;text-transform:uppercase}
+.hdr-title{font-size:14px;font-weight:600}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.timer-box{background:var(--bg3);border:1px solid var(--b2);border-radius:6px;padding:4px 12px;font-family:var(--mono);font-size:14px;font-weight:700;color:var(--amb);min-width:72px;text-align:center;display:none}
+.timer-box.danger{color:var(--red);border-color:var(--red-b);animation:blink 1s infinite}
+.score-box{background:var(--grn-bg);border:1px solid var(--grn-b);border-radius:6px;padding:4px 12px;font-size:12px;font-weight:700;color:var(--grn)}
+.mode-btn{padding:3px 10px;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--b2);background:var(--bg3);color:var(--tx2);transition:all .15s}
+.mode-btn.active{background:var(--blu-bg);border-color:var(--blu-b);color:var(--blu)}
+@keyframes blink{50%{opacity:.5}}
+
+/* MAIN LAYOUT */
+.main{display:grid;grid-template-columns:390px 1fr;flex:1;overflow:hidden}
+
+/* LEFT: SOAL PANEL */
+.soal-panel{background:var(--bg2);border-right:1px solid var(--b);display:flex;flex-direction:column;overflow:hidden}
+.soal-tabs{display:flex;border-bottom:1px solid var(--b);flex-shrink:0;overflow-x:auto}
+.soal-tab{padding:8px 12px;font-size:11px;font-weight:600;cursor:pointer;color:var(--tx2);border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s;flex-shrink:0}
+.soal-tab:hover{color:var(--tx)}
+.soal-tab.active{color:var(--blu);border-bottom-color:var(--blu)}
+.soal-tab.done{color:var(--grn)}
+.soal-tab.done::after{content:' ✓'}
+.soal-body{flex:1;overflow-y:auto;padding:0}
+.soal-body::-webkit-scrollbar{width:3px}
+.soal-body::-webkit-scrollbar-thumb{background:var(--b2)}
+
+/* SOAL SECTIONS */
+.soal-sec{display:none;padding:14px}
+.soal-sec.active{display:block}
+.soal-title{font-size:14px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.soal-pts-badge{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600;background:var(--blu-bg);color:var(--blu);border:1px solid var(--blu-b)}
+.soal-ctx{background:var(--bg3);border:1px solid var(--b);border-radius:8px;padding:11px 13px;margin:8px 0;font-size:12px;color:var(--tx2);line-height:1.7}
+.soal-ctx strong{color:var(--amb)}
+.soal-ctx code{font-family:var(--mono);font-size:11px;background:var(--bg4);padding:1px 5px;border-radius:3px;color:var(--grn)}
+
+/* PROGRESS */
+.prog-wrap{margin:8px 0}
+.prog-bar{height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;background:var(--grn);border-radius:2px;transition:width .4s}
+.prog-lbl{font-size:10px;color:var(--tx3);margin-bottom:4px;display:flex;justify-content:space-between}
+
+/* TASK ITEMS */
+.task-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.task-item{background:var(--bg3);border:1px solid var(--b);border-radius:8px;padding:10px 12px;transition:all .2s}
+.task-item.done{border-color:var(--grn-b);background:var(--grn-bg)}
+.task-head{display:flex;align-items:flex-start;gap:8px}
+.task-num{font-size:10px;font-weight:700;font-family:var(--mono);color:var(--tx3);min-width:28px;margin-top:1px}
+.task-text{font-size:12px;line-height:1.6;flex:1}
+.task-text code{font-family:var(--mono);font-size:10px;background:var(--bg4);padding:1px 4px;border-radius:3px;color:var(--grn)}
+.task-pts{font-size:10px;font-weight:700;color:var(--tx3);white-space:nowrap;margin-left:4px}
+.task-item.done .task-pts{color:var(--grn)}
+.task-cmds{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.task-cmd{font-family:var(--mono);font-size:10px;background:var(--bg4);border:1px solid var(--b2);border-radius:4px;padding:2px 7px;color:var(--grn);cursor:pointer;transition:all .15s;white-space:nowrap}
+.task-cmd:hover{background:var(--bg3);border-color:var(--grn-b)}
+.task-cmd.win{color:var(--blu);border-color:var(--blu-b)}
+.task-cmd.vpn{color:var(--pur);border-color:var(--pur-b)}
+.task-hint{display:none;margin-top:7px;padding:8px 10px;background:var(--amb-bg);border:1px solid var(--amb-b);border-radius:6px;font-size:11px;color:var(--amb);line-height:1.6}
+.task-hint.show{display:block}
+.task-hint-btn{background:none;border:1px solid var(--b2);color:var(--tx3);font-size:10px;padding:2px 8px;border-radius:4px;cursor:pointer;margin-top:5px;transition:all .15s}
+.task-hint-btn:hover{color:var(--amb);border-color:var(--amb-b)}
+
+/* TOPOLOGY TAB (full screen) */
+.topo-fullscreen .soal-body{overflow-y:auto}
+#soal-topo{padding:0}
+.topo-full-wrap{background:var(--bg3);border:1px solid var(--b);border-radius:0;overflow:hidden}
+.topo-info{padding:10px 14px;font-size:11px;color:var(--tx2);background:var(--bg4);border-bottom:1px solid var(--b)}
+.ip-table{width:100%;border-collapse:collapse;margin-top:8px;font-family:var(--mono);font-size:10px}
+.ip-table th{color:var(--tx3);font-weight:600;padding:3px 6px;text-align:left;border-bottom:1px solid var(--b)}
+.ip-table td{padding:3px 6px;border-bottom:1px solid var(--b);color:var(--tx2)}
+.ip-table td:first-child{color:var(--grn)}
+.ip-table td:nth-child(3){color:var(--amb)}
+
+/* RIGHT: TERMINAL */
+.term-area{display:flex;flex-direction:column;overflow:hidden;position:relative}
+.node-tabs{background:var(--bg2);border-bottom:1px solid var(--b);display:flex;gap:1px;padding:5px 6px;flex-shrink:0;overflow-x:auto}
+.node-tabs::-webkit-scrollbar{height:2px}
+.ntab{padding:4px 10px;border-radius:5px;font-size:11px;font-weight:500;cursor:pointer;transition:all .15s;white-space:nowrap;display:flex;align-items:center;gap:4px;color:var(--tx2);border:1px solid transparent}
+.ntab:hover{background:var(--bg3);color:var(--tx)}
+.ntab.active{background:var(--bg3);color:var(--tx);border-color:var(--b2)}
+.ntab .ndot{width:6px;height:6px;border-radius:50%;background:var(--b2);flex-shrink:0;transition:background .3s}
+.ntab.ok .ndot{background:var(--grn)}
+.ntab.err .ndot{background:var(--red);animation:blink 1.2s infinite}
+.ntab.warn .ndot{background:var(--amb)}
+
+.term-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.term-titlebar{background:var(--bg3);padding:6px 12px;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--b);flex-shrink:0}
+.tdot{width:10px;height:10px;border-radius:50%}
+.tdot-r{background:#ff5f57}.tdot-y{background:#febc2e}.tdot-g{background:#28c840}
+.term-lbl{font-size:11px;font-family:var(--mono);color:var(--tx2);flex:1;margin-left:4px}
+.term-badge{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600}
+.tb-ok{background:var(--grn-bg);color:var(--grn);border:1px solid var(--grn-b)}
+.tb-err{background:var(--red-bg);color:var(--red);border:1px solid var(--red-b)}
+.tb-warn{background:var(--amb-bg);color:var(--amb);border:1px solid var(--amb-b)}
+.tb-win{background:var(--blu-bg);color:var(--blu);border:1px solid var(--blu-b)}
+
+.term-out{flex:1;overflow-y:auto;padding:10px 14px;font-family:var(--mono);font-size:12px;line-height:1.85}
+.term-out::-webkit-scrollbar{width:3px}
+.term-out::-webkit-scrollbar-thumb{background:var(--b2)}
+.tl{margin:0;white-space:pre-wrap;word-break:break-all}
+.tp{color:var(--grn)}.tc{color:var(--tx)}.to{color:var(--tx2)}.tok{color:var(--grn)}.ter{color:var(--red)}.tinf{color:var(--blu)}.twarn{color:var(--amb)}.tdim{color:var(--tx3)}
+
+.term-inp-row{background:var(--bg3);border-top:1px solid var(--b);padding:7px 12px;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.t-prompt{font-family:var(--mono);font-size:12px;color:var(--grn);white-space:nowrap}
+.t-prompt.win{color:var(--blu)}
+.t-inp{flex:1;background:none;border:none;outline:none;color:var(--tx);font-family:var(--mono);font-size:12px;caret-color:var(--grn)}
+.t-run{background:var(--grn-bg);border:1px solid var(--grn-b);color:var(--grn);font-size:11px;padding:4px 12px;border-radius:5px;cursor:pointer;font-family:var(--mono);transition:all .15s}
+.t-run:hover{background:rgba(63,185,80,.2)}
+
+.qbar{background:var(--bg2);border-top:1px solid var(--b);padding:5px 8px;display:flex;gap:3px;flex-wrap:wrap;flex-shrink:0}
+.qcmd{background:var(--bg3);border:1px solid var(--b);color:var(--tx2);font-size:10px;padding:2px 7px;border-radius:4px;cursor:pointer;font-family:var(--mono);transition:all .15s;white-space:nowrap}
+.qcmd:hover{color:var(--tx);border-color:var(--b2)}
+.qcmd.hl{border-color:var(--blu-b);color:var(--blu)}
+.qcmd.hl-g{border-color:var(--grn-b);color:var(--grn)}
+.qcmd.hl-a{border-color:var(--amb-b);color:var(--amb)}
+.qcmd.hl-p{border-color:var(--pur-b);color:var(--pur)}
+
+/* NANO */
+.nano-overlay{position:absolute;inset:0;z-index:50;display:none;flex-direction:column;font-family:var(--mono);font-size:12px}
+.nano-overlay.show{display:flex}
+.nano-titlebar{background:#005f87;color:#fff;padding:3px 8px;font-size:11px;text-align:center;flex-shrink:0}
+.nano-ed{flex:1;background:#0a1628;color:#a8d8ff;padding:8px 10px;outline:none;overflow-y:auto;white-space:pre-wrap;line-height:1.8;caret-color:#fff}
+.nano-statusbar{background:#005f87;color:#fff;padding:2px 8px;font-size:10px;flex-shrink:0}
+.nano-help{background:#001a2e;border-top:1px solid #005f87;padding:3px 8px;font-size:10px;color:#aaa;flex-shrink:0}
+.nano-help span{color:#fff;margin-right:14px}
+
+/* TOAST */
+.toast{position:fixed;bottom:16px;right:16px;padding:8px 14px;border-radius:8px;font-size:12px;font-weight:500;z-index:999;pointer-events:none;animation:tin .3s ease;max-width:320px}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.t-ok{background:rgba(63,185,80,.18);border:1px solid var(--grn-b);color:var(--grn)}
+.t-er{background:var(--red-bg);border:1px solid var(--red-b);color:var(--red)}
+.t-if{background:var(--blu-bg);border:1px solid var(--blu-b);color:var(--blu)}
+
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
+</style></head>
+<body>
+<div class="hdr">
+  <div class="hdr-badge">LKS ITNS 2026</div>
+  <div class="hdr-title">Lab Modul A &mdash; <span id="hdr-mode" style="color:var(--grn)">Latihan</span></div>
+  <div class="hdr-right">
+    <button class="mode-btn active" id="btn-lab" onclick="setMode('lab')">Lab</button>
+    <button class="mode-btn" id="btn-trouble" onclick="setMode('trouble')">Troubleshoot</button>
+    <button class="mode-btn" id="btn-exam" onclick="setMode('exam')">Ujian</button>
+    <div class="timer-box" id="timer">45:00</div>
+    <div class="score-box" id="score-disp">0 / 180 pts</div>
+  </div>
+</div>
+<div class="main" id="main-layout">
+<div class="soal-panel" id="soal-panel">
+<div class="soal-tabs">
+    <div class="soal-tab active" id="stab-0" onclick="switchSoal(0)">Sesi 1</div>
+    <div class="soal-tab" id="stab-1" onclick="switchSoal(1)">Sesi 2</div>
+    <div class="soal-tab" id="stab-2" onclick="switchSoal(2)">Sesi 3</div>
+    <div class="soal-tab" id="stab-3" onclick="switchSoal(3)">Sesi 4</div>
+    <div class="soal-tab" id="stab-topo" onclick="switchSoal('topo')">Topologi</div>
+  </div>
+<div class="soal-body" id="soal-body">
+    <div class="soal-sec active" id="soal-0">
+      <div class="soal-title">Sesi 1 — Gateway Linux <span class="soal-pts-badge">45 pts</span></div>
+      <div class="soal-ctx"><strong>lnx01</strong> harus jadi gateway dengan dua interface:<br>
+        &bull; <code>eth0</code> &rarr; WAN: <code>203.0.113.6/30</code>, GW ISP: <code>203.0.113.5</code><br>
+        &bull; <code>eth1</code> &rarr; LAN: <code>192.168.1.1/24</code> (gateway semua node)</div>
+      <div class="prog-wrap"><div class="prog-lbl"><span>Progress Sesi 1</span><span id="prog-s1">0/5</span></div><div class="prog-bar"><div class="prog-fill" id="pf-s1" style="width:0%"></div></div></div>
+      <div class="task-list">
+        <div class="task-item" id="task-iface"><div class="task-head"><span class="task-num">T1.1</span><div style="flex:1">
+          <div class="task-text">Verifikasi <code>eth0</code> dan <code>eth1</code> UP di <strong>lnx01</strong></div>
+          <div class="task-cmds"><span class="task-cmd" onclick="goCmd('lnx01','ip link show')">ip link show</span></div>
+          <button class="task-hint-btn" onclick="toggleHint('h-iface')">Hint</button>
+          <div class="task-hint" id="h-iface">Cek status UP/DOWN. Kalau DOWN: <code>ip link set eth0 up</code></div>
+        </div><span class="task-pts">5 pts</span></div></div>
+        <div class="task-item" id="task-ip"><div class="task-head"><span class="task-num">T1.2</span><div style="flex:1">
+          <div class="task-text">Konfigurasi IP permanen eth0 (WAN) dan eth1 (LAN) via Netplan lalu apply</div>
+          <div class="task-cmds">
+            <span class="task-cmd" onclick="goCmd('lnx01','nano /etc/netplan/00-installer-config.yaml')">nano netplan</span>
+            <span class="task-cmd" onclick="goCmd('lnx01','netplan apply')">netplan apply</span>
+          </div>
+          <button class="task-hint-btn" onclick="toggleHint('h-ip')">Hint</button>
+          <div class="task-hint" id="h-ip">Template sudah ada. Pastikan eth0: <code>203.0.113.6/30</code>, route via <code>203.0.113.5</code>, eth1: <code>192.168.1.1/24</code>. Ctrl+S simpan, Ctrl+X keluar.</div>
+        </div><span class="task-pts">10 pts</span></div></div>
+        <div class="task-item" id="task-fwd"><div class="task-head"><span class="task-num">T1.3</span><div style="flex:1">
+          <div class="task-text">Aktifkan <strong>IP Forwarding</strong> agar lnx01 meneruskan paket antar interface</div>
+          <div class="task-cmds"><span class="task-cmd" onclick="goCmd('lnx01','sysctl -w net.ipv4.ip_forward=1')">sysctl -w net.ipv4.ip_forward=1</span></div>
+          <button class="task-hint-btn" onclick="toggleHint('h-fwd')">Hint</button>
+          <div class="task-hint" id="h-fwd">Ini beda dari Mikrotik — harus manual di Linux! Verifikasi: <code>sysctl net.ipv4.ip_forward</code> harus = 1.</div>
+        </div><span class="task-pts">10 pts</span></div></div>
+        <div class="task-item" id="task-nat"><div class="task-head"><span class="task-num">T1.4</span><div style="flex:1">
+          <div class="task-text">Konfigurasi <strong>NAT masquerade</strong> agar client internal bisa akses internet via eth0</div>
+          <div class="task-cmds"><span class="task-cmd" onclick="goCmd('lnx01','iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE')">iptables NAT masquerade</span></div>
+          <button class="task-hint-btn" onclick="toggleHint('h-nat')">Hint</button>
+          <div class="task-hint" id="h-nat">NAT terjemahkan IP private → publik. Verifikasi: <code>iptables -t nat -L -n</code> harus ada MASQUERADE.</div>
+        </div><span class="task-pts">15 pts</span></div></div>
+        <div class="task-item" id="task-gw-inet"><div class="task-head"><span class="task-num">T1.5</span><div style="flex:1">
+          <div class="task-text">Ping <code>8.8.8.8</code> dari lnx01 untuk verifikasi koneksi internet gateway</div>
+          <div class="task-cmds"><span class="task-cmd" onclick="goCmd('lnx01','ping -c 3 8.8.8.8')">ping 8.8.8.8</span></div>
+        </div><span class="task-pts">5 pts</span></div></div>
+      </div>
+    </div>
+    <div class="soal-sec" id="soal-1">
+      <div class="soal-title">Sesi 2 — Server Linux &amp; Windows <span class="soal-pts-badge">70 pts</span></div>
+      <div class="soal-ctx">Konfigurasi <strong>lnx2</strong> (AD member) dan <strong>lnx2b</strong> (server kedua), kemudian <strong>dc01</strong> (Windows Server AD) dan <strong>winclt</strong> (Windows client). Semua gunakan gateway <code>192.168.1.1</code>.</div>
+      <div class="prog-wrap"><div class="prog-lbl"><span>Progress Sesi 2</span><span id="prog-s2">0/10</span></div><div class="prog-bar"><div class="prog-fill" id="pf-s2" style="width:0%"></div></div></div>
+      <div class="task-list">
+        <div class="task-item" id="task-lnx2-ip"><div class="task-head"><span class="task-num">T2.1</span><div style="flex:1">
+          <div class="task-text">Konfigurasi IP <strong>lnx2</strong>: <code>192.168.1.11/24</code>, GW <code>192.168.1.1</code>, DNS <code>192.168.1.20</code></div>
+          <div class="task-cmds">
+            <span class="task-cmd" onclick="goCmd('lnx2','nano /etc/netplan/00-installer-config.yaml')">nano netplan (lnx2)</span>
+            <span class="task-cmd" onclick="goCmd('lnx2','netplan apply')">netplan apply</span>
+          </div>
+          <button class="task-hint-btn" onclick="toggleHint('h-lnx2')">Hint</button>
+          <div class="task-hint" id="h-lnx2">Pindah ke tab <strong>lnx2</strong>. Template sudah ada. Pastikan DNS ke <code>192.168.1.20</code> — ini penting untuk realm join nanti!</div>
+        </div><span class="task-pts">5 pts</span></div></div>
+        <div class="task-item" id="task-lnx2b-ip"><div class="task-head"><span class="task-num">T2.2</span><div style="flex:1">
+          <div class="task-text">Konfigurasi IP <strong>lnx2b</strong>: <code>192.168.1.12/24</code>, GW <code>192.168.1.1</code></div>
+          <div class="task-cmds">
+            <span class="task-cmd" onclick="goCmd('lnx2b','nano /etc/netplan/00-installer-config.yaml')">nano netplan (lnx2b)</span>
+            <span class="task-cmd" onclick="goCmd('lnx2b','netplan apply')">netplan apply</span>
+          </div>
+        </div><span class="task-pts">5 pts</span></div></div>
+        <div class="task-item" id="task-lnx2-ping"><div class="task-head"><span class="task-num">T2.3</span><div style="flex:1">
+          <div class="task-text">Dari <strong>lnx2</strong>: ping gateway <code>192.168.1.1</code> dan internet <code>8.8.8.8</code></div>
+          <div class="task-cmds">
+            <span class="task-cmd" onclick="goCmd('lnx2','ping -c 3 192.168.1.1')">ping gateway</span>
+            <span class="task-cmd" onclick="goCmd('lnx2','ping -c 3 8.8.8.8')">ping internet</span>
+          </div>
+        </div><span class="task-pts">5 pts</span></div></div>
+        <div class="task-item" id="task-dc01-dns"><div class="task-head"><span class="task-num">T2.4</span><div style="flex:1">
+          <div class="task-text">Di <strong>dc01</strong>: aktifkan DNS Server untuk zone <code>LAB.LOCAL</code></div>
+          <div class="task-cmds">
+            <span class="task-cmd win" onclick="goCmd('dc01','service-start DNS')">service-start DNS</span>
+            <span class="task-cmd win" onclick="goCmd('dc01','nslookup lab.local 127.0.0.1')">nslookup verify</span>
+          </div>
+          <button class="task-hint-btn" onclick="toggleHint('h-dns')">Hint</button>
+          <div class="task-hint" id="h-dns">Pindah ke tab <strong>dc01</strong>. DNS aktif = syarat utama sebelum realm join dari Linux!</div>
+        </div><span class="task-pts">10 pts</span></div></div>
+        <div class="task-item" id="task-dc01-ad"><div class="task-head"><span class="task-num">T2.5</span><div style="flex:1">
+          <div class="task-text">Di <strong>dc01</strong>: aktifkan Active Directory Domain Services <code>LAB.LOCAL</code></div>
+          <div class="task-cmds">
+            <span class="task-cmd win" onclick="goCmd('dc01','service-start AD')">service-start AD</span>
+            <span class="task-cmd win" onclick="goCmd('dc01','ss -tulpn')">cek port</span>
+          </div>
+          <button class="task-hint-btn" onclick="toggleHint('h-ad')">Hint</button>
+          <div class="task-hint" id="h-ad">DNS harus aktif dulu! Setelah AD aktif: Kerberos port 88, LDAP port 389 berjalan.</div>
+        </div><span class="task-pts">10 pts</span></div></div>
+        <div class="task-item" id="task-winclt-set"><div class="task-head"><span class="task-num">T2.6</span><div style="flex:1">
+          <div class="task-text">Di <strong>winclt</strong>: set IP <code>192.168.1.50</code> lalu join domain <code>LAB.LOCAL</code></div>
+          <div class="task-cmds">
+            <span class="task-cmd win" onclick="goCmd('winclt','ipconfig-set 192.168.1.50')">ipconfig-set</span>
+            <span class="task-cmd win" onclick="goCmd('winclt','netdom join winclt /domain:LAB.LOCAL /userd:Administrator')">netdom join</span>
+          </div>
+          <button class="task-hint-btn" onclick="toggleHint('h-wjoin')">Hint</button>
+          <div class="task-hint" id="h-wjoin">Set IP dulu, baru join. AD dc01 harus aktif. Setelah join, ketik <code>restart</code> untuk simulasi reboot.</div>
+        </div><span class="task-pts">10 pts</span></div></div>
+        <div class="task-item" id="task-winclt-ping"><div class="task-head"><span class="task-num">T2.7</span><div style="flex:1">
+          <div class="task-text">Dari <strong>winclt</strong>: ping ke <code>lnx2</code> (<code>192.168.1.11</code>) &mdash; verifikasi Windows&harr;Linux</div>
+          <div class="task-cmds">
+            <span class="task-cmd win" onclick="goCmd('winclt','ping 192.168.1.11')">ping lnx2</span>
+            <span class="task-cmd win" onclick="goCmd('winclt','ping 192.168.1.12')">ping lnx2b</span>
+          </div>
+        </div><span class="task-pts">5 pts</span></div></div>
+        <div class="task-item" id="task-lnx2-lnx2b"><div class="task-head"><span class="task-num">T2.8</span><div style="flex:1">
+          <div class="task-text">Dari <strong>lnx2</strong>: ping ke <code>lnx2b</code> (<code>192.168.1.12</code>) dan <code>dc01</code> (<code>192.168.1.20</code>)</div>
+          <div class="task-cmds">
+            <span class="task-cmd" onclick="goCmd('lnx2','ping -c 3 192.168.1.12')">ping lnx2b</span>
+            <span class="task-cmd" onclick="goCmd('lnx2','ping -c 3 192.168.1.20')">ping dc01</span>
+          </div>
+        </div><span class="task-pts">10 pts</span></div>
+          <div class="task-item" id="task-dc01-dhcp"><div class="task-head"><span class="task-num">T2.9</span><div style="flex:1">
+            <div class="task-text">Di <strong>dc01</strong>: verifikasi layanan yang berjalan (DNS port 53, Kerberos port 88, LDAP port 389)</div>
+            <div class="task-cmds"><span class="task-cmd win" onclick="goCmd('dc01','ss -tulpn')">ss -tulpn (dc01)</span></div>
+            <button class="task-hint-btn" onclick="toggleHint('h-dc01-port')">Hint</button>
+            <div class="task-hint" id="h-dc01-port">Setelah <code>service-start DNS</code> dan <code>service-start AD</code>, cek dengan <code>ss -tulpn</code> di dc01. Port yang harus aktif: 53 (DNS), 88 (Kerberos), 389 (LDAP), 445 (SMB), 3268 (Global Catalog).</div>
+          </div><span class="task-pts">5 pts</span></div></div>
+
+          <div class="task-item" id="task-winclt-dns"><div class="task-head"><span class="task-num">T2.10</span><div style="flex:1">
+            <div class="task-text">Dari <strong>winclt</strong>: nslookup ke <code>lnx2.lab.local</code> dan <code>dc01.lab.local</code> &mdash; verifikasi DNS resolution</div>
+            <div class="task-cmds">
+              <span class="task-cmd win" onclick="goCmd('winclt','nslookup lnx2.lab.local')">nslookup lnx2</span>
+              <span class="task-cmd win" onclick="goCmd('winclt','nslookup dc01.lab.local')">nslookup dc01</span>
+            </div>
+            <button class="task-hint-btn" onclick="toggleHint('h-winclt-dns')">Hint</button>
+            <div class="task-hint" id="h-winclt-dns">DNS winclt harus ke 192.168.1.20 (dc01). Cek: <code>ipconfig /all</code>. Setelah join domain, semua nama <code>.lab.local</code> harus bisa di-resolve oleh dc01.</div>
+          </div><span class="task-pts">5 pts</span></div></div></div>
+      </div>
+    </div>
+    <div class="soal-sec" id="soal-2">
+      <div class="soal-title">Sesi 3 &mdash; Integrasi Linux ke AD <span class="soal-pts-badge">40 pts</span></div>
+      <div class="soal-ctx">Gabungkan <strong>lnx2</strong> ke domain <code>LAB.LOCAL</code>. Di topologi asli, <strong>lnx2</strong> adalah AD member. Prasyarat: DNS ke dc01, NTP sinkron, AD aktif di dc01.</div>
+      <div class="prog-wrap"><div class="prog-lbl"><span>Progress Sesi 3</span><span id="prog-s3">0/5</span></div><div class="prog-bar"><div class="prog-fill" id="pf-s3" style="width:0%"></div></div></div>
+      <div class="task-list">
+        <div class="task-item" id="task-ntp"><div class="task-head"><span class="task-num">T3.1</span><div style="flex:1">
+          <div class="task-text">Di <strong>lnx2</strong>: sinkronisasi NTP &mdash; wajib sebelum join domain</div>
+          <div class="task-cmds">
+            <span class="task-cmd" onclick="goCmd('lnx2','timedatectl set-ntp true')">timedatectl set-ntp true</span>
+            <span class="task-cmd" onclick="goCmd('lnx2','timedatectl')">cek status</span>
+          </div>
+          <button class="task-hint-btn" onclick="toggleHint('h-ntp')">Hint</button>
+          <div class="task-hint" id="h-ntp">Kerberos menolak login jika jam beda &gt;5 menit dengan dc01. Pastikan <code>synchronized: yes</code>.</div>
+        </div><span class="task-pts">5 pts</span></div></div>
+        <div class="task-item" id="task-dns-ok"><div class="task-head"><span class="task-num">T3.2</span><div style="flex:1">
+          <div class="task-text">Verifikasi DNS <strong>lnx2</strong> ke dc01 dan bisa resolve <code>LAB.LOCAL</code></div>
+          <div class="task-cmds">
+            <span class="task-cmd" onclick="goCmd('lnx2','cat /etc/resolv.conf')">cat resolv.conf</span>
+            <span class="task-cmd" onclick="goCmd('lnx2','dig dc01.lab.local')">dig dc01</span>
+          </div>
+          <button class="task-hint-btn" onclick="toggleHint('h-dnsres')">Hint</button>
+          <div class="task-hint" id="h-dnsres">resolv.conf harus berisi <code>nameserver 192.168.1.20</code>. Kalau masih 8.8.8.8, edit netplan lnx2 tambahkan nameservers ke 192.168.1.20 lalu netplan apply ulang.</div>
+        </div><span class="task-pts">5 pts</span></div></div>
+        <div class="task-item" id="task-realm"><div class="task-head"><span class="task-num">T3.3</span><div style="flex:1">
+          <div class="task-text">Join <strong>lnx2</strong> ke domain <code>LAB.LOCAL</code> dengan realm join, lalu verifikasi</div>
+          <div class="task-cmds">
+            <span class="task-cmd" onclick="goCmd('lnx2','realm discover LAB.LOCAL')">realm discover</span>
+            <span class="task-cmd" onclick="goCmd('lnx2','realm join LAB.LOCAL -U Administrator')">realm join</span>
+            <span class="task-cmd" onclick="goCmd('lnx2','realm list')">realm list</span>
+            <span class="task-cmd" onclick="goCmd('lnx2','id Administrator@LAB.LOCAL')">id verify</span>
+          </div>
+          <button class="task-hint-btn" onclick="toggleHint('h-realm')">Hint</button>
+          <div class="task-hint" id="h-realm">4 prasyarat: DNS ke dc01 ✓, NTP sinkron ✓, AD aktif ✓, koneksi ke 192.168.1.20 ✓. Password: <code>P@ssw0rd</code></div>
+        </div><span class="task-pts">20 pts</span></div>
+          <div class="task-item" id="task-id-verify"><div class="task-head"><span class="task-num">T3.4</span><div style="flex:1">
+            <div class="task-text">Dari <strong>lnx2</strong>: verifikasi user AD bisa dikenali Linux dengan perintah <code>id</code></div>
+            <div class="task-cmds">
+              <span class="task-cmd" onclick="goCmd('lnx2','id Administrator@LAB.LOCAL')">id Administrator</span>
+              <span class="task-cmd" onclick="goCmd('lnx2','getent passwd Administrator@LAB.LOCAL')">getent passwd</span>
+            </div>
+            <button class="task-hint-btn" onclick="toggleHint('h-id-verify')">Hint</button>
+            <div class="task-hint" id="h-id-verify">Setelah <code>realm join</code> berhasil, <code>id Administrator@LAB.LOCAL</code> harus menampilkan UID dan grup dari AD. Jika gagal, cek <code>realm list</code> dan <code>systemctl status sssd</code>.</div>
+          </div><span class="task-pts">5 pts</span></div></div>
+
+          <div class="task-item" id="task-ssh-ad"><div class="task-head"><span class="task-num">T3.5</span><div style="flex:1">
+            <div class="task-text">Dari <strong>lnx2</strong>: cek file konfigurasi SSSD untuk memastikan domain LAB.LOCAL terdaftar</div>
+            <div class="task-cmds">
+              <span class="task-cmd" onclick="goCmd('lnx2','cat /etc/sssd/sssd.conf')">cat sssd.conf</span>
+              <span class="task-cmd" onclick="goCmd('lnx2','systemctl status sssd')">status sssd</span>
+            </div>
+            <button class="task-hint-btn" onclick="toggleHint('h-sssd')">Hint</button>
+            <div class="task-hint" id="h-sssd">Setelah realm join, <code>/etc/sssd/sssd.conf</code> otomatis terbuat. Pastikan berisi <code>domains = LAB.LOCAL</code>. Edit manual jika perlu: tambahkan <code>use_fully_qualified_names = False</code> agar bisa login tanpa menulis @LAB.LOCAL.</div>
+          </div><span class="task-pts">5 pts</span></div></div></div>
+      </div>
+    </div>
+    <div class="soal-sec" id="soal-3">
+      <div class="soal-title">Sesi 4 &mdash; Koneksi Partner &harr; Main <span class="soal-pts-badge">25 pts</span></div>
+      <div class="soal-ctx">Di topologi asli, <strong>partner01</strong> terhubung ke main network via <strong>Internet</strong> dengan routing biasa (bukan VPN). Tambahkan <strong>static route</strong> di partner01 agar <strong>linclt</strong> bisa ping ke <strong>lnx2</strong>.</div>
+      <div class="prog-wrap"><div class="prog-lbl"><span>Progress Sesi 4</span><span id="prog-s4">0/3</span></div><div class="prog-bar"><div class="prog-fill" id="pf-s4" style="width:0%"></div></div></div>
+      <div class="task-list">
+        <div class="task-item" id="task-partner-rt"><div class="task-head"><span class="task-num">T4.1</span><div style="flex:1">
+          <div class="task-text">Di <strong>partner01</strong>: tambah static route ke <code>192.168.1.0/24</code> via <code>203.0.113.6</code> (lnx01)</div>
+          <div class="task-cmds">
+            <span class="task-cmd" onclick="goCmd('partner','ip route add 192.168.1.0/24 via 203.0.113.6')">ip route add</span>
+            <span class="task-cmd" onclick="goCmd('partner','ip route show')">ip route show</span>
+          </div>
+          <button class="task-hint-btn" onclick="toggleHint('h-prt')">Hint</button>
+          <div class="task-hint" id="h-prt">Static route memberitahu partner01: untuk ke 192.168.1.0/24, kirim ke 203.0.113.6 (lnx01-gw). NAT di lnx01 harus aktif agar paket bisa lewat.</div>
+        </div><span class="task-pts">10 pts</span></div></div>
+        <div class="task-item" id="task-partner-ping"><div class="task-head"><span class="task-num">T4.2</span><div style="flex:1">
+          <div class="task-text">Dari <strong>partner01</strong>: ping ke <code>192.168.1.11</code> (lnx2) &mdash; verifikasi routing antar jaringan</div>
+          <div class="task-cmds">
+            <span class="task-cmd" onclick="goCmd('partner','ping -c 3 192.168.1.11')">ping lnx2</span>
+            <span class="task-cmd" onclick="goCmd('partner','traceroute 192.168.1.11')">traceroute</span>
+          </div>
+        </div><span class="task-pts">5 pts</span></div></div>
+        <div class="task-item" id="task-linclt-ping"><div class="task-head"><span class="task-num">T4.3</span><div style="flex:1">
+          <div class="task-text">Dari <strong>linclt</strong>: ping ke <code>lnx2</code> (<code>192.168.1.11</code>) &mdash; final test konektivitas penuh</div>
+          <div class="task-cmds">
+            <span class="task-cmd" onclick="goCmd('linclt','ping -c 3 192.168.1.11')">ping lnx2 dari linclt</span>
+            <span class="task-cmd" onclick="goCmd('linclt','traceroute 192.168.1.11')">traceroute</span>
+          </div>
+          <button class="task-hint-btn" onclick="toggleHint('h-linclt')">Hint</button>
+          <div class="task-hint" id="h-linclt">Jalur: linclt &rarr; 192.168.2.1 (partner01) &rarr; 203.0.113.6 (lnx01-gw) &rarr; 192.168.1.11 (lnx2). NAT lnx01 + static route partner01 harus aktif.</div>
+        </div><span class="task-pts">10 pts</span></div></div>
+      </div>
+    </div>
+    <div class="soal-sec" id="soal-topo" style="padding:0">
+      <div style="padding:10px 14px;background:var(--bg4);border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--tx);margin-bottom:2px">Topologi Modul A &mdash; LKS ITNS 2026</div>
+          <div style="font-size:11px;color:var(--tx3)">Klik Sesi 1&ndash;4 untuk kembali ke soal</div>
+        </div>
+        <div style="font-size:10px;color:var(--tx3)">Scroll untuk melihat selengkapnya</div>
+      </div>
+      <div style="overflow:auto;height:calc(100vh - 116px)">
+        <svg viewBox="0 0 1100 680" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family:-apple-system,sans-serif;display:block;min-width:900px">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="rgba(227,179,65,0.8)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+            <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="rgba(63,185,80,0.8)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+            <marker id="arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="rgba(188,140,255,0.8)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+          </defs>
+
+          <!-- ══════════════════════════════════════════════
+               PARTNER NETWORK (kiri)
+          ══════════════════════════════════════════════ -->
+          <rect x="14" y="14" width="210" height="224" rx="12"
+            fill="rgba(88,166,255,0.04)" stroke="rgba(88,166,255,0.25)" stroke-width="1" stroke-dasharray="6 4"/>
+          <text x="28" y="33" font-size="10" font-weight="700" fill="rgba(88,166,255,0.6)" letter-spacing="0.09em">PARTNER NETWORK</text>
+
+          <!-- linclt -->
+          <rect x="22" y="40" width="194" height="68" rx="9" fill="#0a1520" stroke="rgba(88,166,255,0.5)" stroke-width="1.5"/>
+          <text x="119" y="64" text-anchor="middle" font-size="14" font-weight="600" fill="#58a6ff">linclt</text>
+          <text x="119" y="81" text-anchor="middle" font-size="10" fill="rgba(88,166,255,0.7)">192.168.2.10/24</text>
+          <text x="119" y="95" text-anchor="middle" font-size="9" fill="rgba(88,166,255,0.45)">GW: 192.168.2.1</text>
+
+          <line x1="119" y1="108" x2="119" y2="124" stroke="rgba(88,166,255,0.5)" stroke-width="1.5"/>
+
+          <!-- lnx01 partner -->
+          <rect x="22" y="124" width="194" height="100" rx="9" fill="#0d1f0d" stroke="rgba(63,185,80,0.55)" stroke-width="1.5"/>
+          <text x="119" y="149" text-anchor="middle" font-size="14" font-weight="600" fill="#3fb950">lnx01 (partner)</text>
+          <text x="119" y="167" text-anchor="middle" font-size="10" fill="rgba(63,185,80,0.7)">eth0: 203.0.113.2/30</text>
+          <text x="119" y="183" text-anchor="middle" font-size="10" fill="rgba(63,185,80,0.6)">eth1: 192.168.2.1/24</text>
+          <text x="119" y="199" text-anchor="middle" font-size="9" fill="rgba(63,185,80,0.4)">router partner</text>
+          <text x="119" y="214" text-anchor="middle" font-size="9" fill="rgba(63,185,80,0.3)">GW: 203.0.113.1 (ISP)</text>
+
+          <!-- WAN arrow partner ke internet -->
+          <line x1="216" y1="174" x2="356" y2="112" stroke="rgba(227,179,65,0.5)" stroke-width="1.5" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
+          <text x="280" y="132" text-anchor="middle" font-size="10" fill="rgba(227,179,65,0.6)">WAN</text>
+
+          <!-- ══════════════════════════════════════════════
+               INTERNET (tengah atas)
+          ══════════════════════════════════════════════ -->
+          <ellipse cx="430" cy="90" rx="82" ry="54"
+            fill="#141b25" stroke="rgba(227,179,65,0.6)" stroke-width="1.5" stroke-dasharray="7 4"/>
+          <text x="430" y="82" text-anchor="middle" font-size="17" font-weight="700" fill="#e3b341">Internet</text>
+          <text x="430" y="102" text-anchor="middle" font-size="10" fill="rgba(227,179,65,0.6)">203.0.113.4/30</text>
+
+          <!-- Internet ke lnx01-gw -->
+          <line x1="510" y1="116" x2="580" y2="166" stroke="rgba(227,179,65,0.5)" stroke-width="1.5" stroke-dasharray="7 4" marker-end="url(#arrow)"/>
+          <text x="562" y="136" text-anchor="middle" font-size="10" fill="rgba(227,179,65,0.6)">eth0 WAN</text>
+
+          <!-- ══════════════════════════════════════════════
+               MAIN NETWORK (kanan, lebar)
+          ══════════════════════════════════════════════ -->
+          <rect x="560" y="14" width="526" height="586" rx="14"
+            fill="rgba(63,185,80,0.03)" stroke="rgba(63,185,80,0.22)" stroke-width="1" stroke-dasharray="7 4"/>
+          <text x="578" y="34" font-size="10" font-weight="700" fill="rgba(63,185,80,0.55)" letter-spacing="0.09em">MAIN NETWORK  192.168.1.0/24</text>
+
+          <!-- lnx01 GATEWAY BOX (lebar penuh dalam zone) -->
+          <rect x="572" y="148" width="514" height="108" rx="11" fill="#071a07" stroke="rgba(63,185,80,0.75)" stroke-width="2.5"/>
+          <text x="829" y="175" text-anchor="middle" font-size="16" font-weight="700" fill="#3fb950">lnx01 &mdash; gateway</text>
+          <text x="829" y="196" text-anchor="middle" font-size="11" fill="rgba(63,185,80,0.75)">eth0: 203.0.113.6/30  (WAN ke Internet)        eth1: 192.168.1.1/24  (LAN gateway)</text>
+          <rect x="580" y="214" width="522" height="18" rx="6" fill="rgba(63,185,80,0.15)" stroke="rgba(63,185,80,0.45)" stroke-width="0.8"/>
+          <text x="829" y="226" text-anchor="middle" font-size="10" font-weight="600" fill="#3fb950">ip_forward = 1  &middot;  iptables NAT masquerade (POSTROUTING -o eth0 -j MASQUERADE)</text>
+
+          <!-- LAN link ke switch -->
+          <line x1="843" y1="256" x2="843" y2="290" stroke="rgba(63,185,80,0.5)" stroke-width="2.5"/>
+
+          <!-- SWITCH BAR -->
+          <rect x="574" y="290" width="538" height="22" rx="7" fill="#1a2535" stroke="rgba(88,166,255,0.35)" stroke-width="1.2"/>
+          <text x="843" y="305" text-anchor="middle" font-size="11" font-weight="600" fill="rgba(88,166,255,0.6)">switch  &middot;  192.168.1.0/24  &middot;  gateway: 192.168.1.1</text>
+
+          <!-- Switch ke 4 node - garis vertikal -->
+          <line x1="635" y1="312" x2="635" y2="352" stroke="rgba(63,185,80,0.45)" stroke-width="1.8"/>
+          <line x1="773" y1="312" x2="773" y2="352" stroke="rgba(63,185,80,0.4)" stroke-width="1.8"/>
+          <line x1="911" y1="312" x2="911" y2="352" stroke="rgba(88,166,255,0.45)" stroke-width="1.8"/>
+          <line x1="1049" y1="312" x2="1049" y2="352" stroke="rgba(88,166,255,0.4)" stroke-width="1.8"/>
+
+          <!-- ── lnx2 ── -->
+          <rect x="574" y="352" width="122" height="110" rx="10" fill="#071a07" stroke="rgba(63,185,80,0.7)" stroke-width="1.8"/>
+          <text x="635" y="378" text-anchor="middle" font-size="15" font-weight="700" fill="#3fb950">lnx2</text>
+          <text x="635" y="397" text-anchor="middle" font-size="10.5" fill="rgba(63,185,80,0.75)">192.168.1.11/24</text>
+          <text x="635" y="414" text-anchor="middle" font-size="10" fill="rgba(188,140,255,0.65)">AD member</text>
+          <text x="635" y="430" text-anchor="middle" font-size="9.5" fill="rgba(63,185,80,0.45)">GW: 192.168.1.1</text>
+          <text x="635" y="446" text-anchor="middle" font-size="9.5" fill="rgba(63,185,80,0.4)">DNS: 192.168.1.20</text>
+
+          <!-- ── lnx2b ── -->
+          <rect x="712" y="352" width="122" height="110" rx="10" fill="#071a07" stroke="rgba(63,185,80,0.5)" stroke-width="1.8"/>
+          <text x="773" y="378" text-anchor="middle" font-size="15" font-weight="700" fill="#3fb950">lnx2b</text>
+          <text x="773" y="397" text-anchor="middle" font-size="10.5" fill="rgba(63,185,80,0.65)">192.168.1.12/24</text>
+          <text x="773" y="414" text-anchor="middle" font-size="10" fill="rgba(63,185,80,0.4)">server</text>
+          <text x="773" y="430" text-anchor="middle" font-size="9.5" fill="rgba(63,185,80,0.35)">GW: 192.168.1.1</text>
+          <text x="773" y="446" text-anchor="middle" font-size="9.5" fill="rgba(63,185,80,0.3)">DNS: 192.168.1.20</text>
+
+          <!-- ── dc01 ── -->
+          <rect x="850" y="352" width="122" height="110" rx="10" fill="#0a1428" stroke="rgba(88,166,255,0.7)" stroke-width="1.8"/>
+          <text x="911" y="378" text-anchor="middle" font-size="15" font-weight="700" fill="#58a6ff">dc01</text>
+          <text x="911" y="397" text-anchor="middle" font-size="10.5" fill="rgba(88,166,255,0.75)">192.168.1.20/24</text>
+          <text x="911" y="414" text-anchor="middle" font-size="10" fill="rgba(88,166,255,0.55)">AD &middot; DNS &middot; DHCP</text>
+          <text x="911" y="430" text-anchor="middle" font-size="9.5" fill="rgba(88,166,255,0.45)">Kerberos port 88</text>
+          <text x="911" y="446" text-anchor="middle" font-size="9.5" fill="rgba(88,166,255,0.4)">LDAP port 389</text>
+
+          <!-- ── winclt ── -->
+          <rect x="988" y="352" width="122" height="110" rx="10" fill="#0a1428" stroke="rgba(88,166,255,0.5)" stroke-width="1.8"/>
+          <text x="1049" y="378" text-anchor="middle" font-size="15" font-weight="700" fill="#58a6ff">winclt</text>
+          <text x="1049" y="397" text-anchor="middle" font-size="10.5" fill="rgba(88,166,255,0.7)">192.168.1.50/24</text>
+          <text x="1049" y="414" text-anchor="middle" font-size="10" fill="rgba(88,166,255,0.5)">domain member</text>
+          <text x="1049" y="430" text-anchor="middle" font-size="9.5" fill="rgba(88,166,255,0.4)">GW: 192.168.1.1</text>
+          <text x="1049" y="446" text-anchor="middle" font-size="9.5" fill="rgba(88,166,255,0.35)">DNS: 192.168.1.20</text>
+
+          <!-- realm join arrow lnx2 ke dc01 -->
+          <line x1="696" y1="407" x2="850" y2="407" stroke="rgba(188,140,255,0.6)" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arr-p)"/>
+          <text x="773" y="400" text-anchor="middle" font-size="9" fill="rgba(188,140,255,0.65)">realm join LAB.LOCAL</text>
+
+          <!-- ══════════════════════════════════════════════
+               STATIC ROUTE BOX (kiri bawah)
+          ══════════════════════════════════════════════ -->
+          <rect x="14" y="260" width="310" height="62" rx="9"
+            fill="rgba(227,179,65,0.08)" stroke="rgba(227,179,65,0.32)" stroke-width="1"/>
+          <text x="28" y="281" font-size="10" font-weight="700" fill="rgba(227,179,65,0.85)">Static route di partner01:</text>
+          <text x="28" y="300" font-size="9.5" fill="rgba(227,179,65,0.65)" font-family="Courier New,monospace">ip route add 192.168.1.0/24 via 203.0.113.6</text>
+          <line x1="324" y1="284" x2="558" y2="210" stroke="rgba(227,179,65,0.25)" stroke-width="1" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+
+          <!-- ══════════════════════════════════════════════
+               IP TABLE (kiri bawah)
+          ══════════════════════════════════════════════ -->
+          <rect x="14" y="340" width="310" height="290" rx="11"
+            fill="rgba(14,20,30,0.95)" stroke="rgba(255,255,255,0.09)" stroke-width="0.8"/>
+          <text x="28" y="362" font-size="10" font-weight="700" fill="rgba(255,255,255,0.38)" letter-spacing="0.09em">TABEL IP ADDRESS</text>
+          <line x1="18" y1="370" x2="320" y2="370" stroke="rgba(255,255,255,0.07)" stroke-width="0.5"/>
+
+          <text x="28" y="388" font-size="9.5" fill="#3fb950">lnx01-gw eth0</text><text x="172" y="388" font-size="9.5" fill="rgba(255,255,255,0.6)">203.0.113.6/30  (WAN)</text>
+          <text x="28" y="406" font-size="9.5" fill="#3fb950">lnx01-gw eth1</text><text x="172" y="406" font-size="9.5" fill="rgba(255,255,255,0.6)">192.168.1.1/24  (LAN GW)</text>
+          <text x="28" y="424" font-size="9.5" fill="#3fb950">lnx2</text><text x="172" y="424" font-size="9.5" fill="rgba(255,255,255,0.6)">192.168.1.11/24</text>
+          <text x="28" y="442" font-size="9.5" fill="#3fb950">lnx2b</text><text x="172" y="442" font-size="9.5" fill="rgba(255,255,255,0.6)">192.168.1.12/24</text>
+          <text x="28" y="460" font-size="9.5" fill="#58a6ff">dc01</text><text x="172" y="460" font-size="9.5" fill="rgba(255,255,255,0.6)">192.168.1.20/24</text>
+          <text x="28" y="478" font-size="9.5" fill="#58a6ff">winclt</text><text x="172" y="478" font-size="9.5" fill="rgba(255,255,255,0.6)">192.168.1.50/24</text>
+          <text x="28" y="496" font-size="9.5" fill="#3fb950">partner01 eth0</text><text x="172" y="496" font-size="9.5" fill="rgba(255,255,255,0.6)">203.0.113.2/30  (WAN)</text>
+          <text x="28" y="514" font-size="9.5" fill="#3fb950">partner01 eth1</text><text x="172" y="514" font-size="9.5" fill="rgba(255,255,255,0.6)">192.168.2.1/24</text>
+          <text x="28" y="532" font-size="9.5" fill="#58a6ff">linclt</text><text x="172" y="532" font-size="9.5" fill="rgba(255,255,255,0.6)">192.168.2.10/24</text>
+          <text x="28" y="550" font-size="9.5" fill="rgba(255,255,255,0.3)">ISP gateway</text><text x="172" y="550" font-size="9.5" fill="rgba(255,255,255,0.3)">203.0.113.5</text>
+          <text x="28" y="568" font-size="9.5" fill="rgba(188,140,255,0.5)">VPN wg0 (opsional)</text><text x="172" y="568" font-size="9.5" fill="rgba(255,255,255,0.25)">10.10.10.x/30</text>
+          <text x="28" y="586" font-size="9.5" fill="rgba(255,255,255,0.3)">Domain AD</text><text x="172" y="586" font-size="9.5" fill="rgba(255,255,255,0.3)">LAB.LOCAL</text>
+          <text x="28" y="608" font-size="9.5" fill="rgba(255,255,255,0.2)">Semua node main</text><text x="172" y="608" font-size="9.5" fill="rgba(255,255,255,0.2)">GW = 192.168.1.1</text>
+          <text x="28" y="622" font-size="9.5" fill="rgba(255,255,255,0.2)">lnx2 DNS server</text><text x="172" y="622" font-size="9.5" fill="rgba(255,255,255,0.2)">192.168.1.20 (dc01)</text>
+
+          <!-- ══════════════════════════════════════════════
+               ALUR TRAFFIC (bawah main network)
+          ══════════════════════════════════════════════ -->
+          <rect x="560" y="482" width="526" height="118" rx="11"
+            fill="rgba(14,20,30,0.85)" stroke="rgba(255,255,255,0.07)" stroke-width="0.8"/>
+          <text x="576" y="502" font-size="10" font-weight="700" fill="rgba(255,255,255,0.35)" letter-spacing="0.09em">ALUR TRAFFIC</text>
+          <line x1="564" y1="510" x2="1082" y2="510" stroke="rgba(255,255,255,0.06)" stroke-width="0.5"/>
+
+          <text x="576" y="528" font-size="10" fill="rgba(63,185,80,0.7)">Internet:</text>
+          <text x="640" y="528" font-size="10" fill="rgba(255,255,255,0.55)">lnx2 / lnx2b / winclt  &rarr;  192.168.1.1 (GW)  &rarr;  NAT  &rarr;  Internet</text>
+
+          <text x="576" y="548" font-size="10" fill="rgba(227,179,65,0.7)">Partner&rarr;Main:</text>
+          <text x="660" y="548" font-size="10" fill="rgba(255,255,255,0.55)">linclt  &rarr;  partner01  &rarr;  203.0.113.6 (lnx01-gw)  &rarr;  lnx2/dc01/winclt</text>
+
+          <text x="576" y="568" font-size="10" fill="rgba(188,140,255,0.7)">AD Join:</text>
+          <text x="632" y="568" font-size="10" fill="rgba(255,255,255,0.55)">lnx2  &rarr;  realm join LAB.LOCAL  &rarr;  dc01:88 (Kerberos)  &rarr;  dc01:389 (LDAP)</text>
+
+          <text x="576" y="588" font-size="10" fill="rgba(88,166,255,0.7)">DNS:</text>
+          <text x="614" y="588" font-size="10" fill="rgba(255,255,255,0.55)">semua node internal  &rarr;  192.168.1.20 (dc01 DNS)  &rarr;  resolve LAB.LOCAL</text>
+
+          <!-- legend bawah -->
+          <rect x="576" y="604" width="8" height="8" rx="2" fill="rgba(63,185,80,0.15)" stroke="rgba(63,185,80,0.5)" stroke-width="0.5"/>
+          <text x="590" y="613" font-size="8.5" fill="rgba(255,255,255,0.45)">Linux</text>
+          <rect x="636" y="604" width="8" height="8" rx="2" fill="rgba(88,166,255,0.12)" stroke="rgba(88,166,255,0.45)" stroke-width="0.5"/>
+          <text x="650" y="613" font-size="8.5" fill="rgba(255,255,255,0.45)">Windows</text>
+          <line x1="710" y1="608" x2="734" y2="608" stroke="rgba(227,179,65,0.65)" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="740" y="613" font-size="8.5" fill="rgba(255,255,255,0.45)">WAN</text>
+          <line x1="786" y1="608" x2="810" y2="608" stroke="rgba(63,185,80,0.6)" stroke-width="1.5"/>
+          <text x="816" y="613" font-size="8.5" fill="rgba(255,255,255,0.45)">LAN</text>
+          <line x1="858" y1="608" x2="882" y2="608" stroke="rgba(188,140,255,0.6)" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <text x="888" y="613" font-size="8.5" fill="rgba(255,255,255,0.45)">AD/Kerberos</text>
+        </svg>
+      </div>
+    </div></div>
+</div>
+<div class="term-area" id="term-area">
+  <div class="node-tabs">
+    <div class="ntab active err" id="tab-lnx01" onclick="switchNode('lnx01')"><div class="ndot"></div>lnx01-gw</div>
+    <div class="ntab warn" id="tab-lnx2" onclick="switchNode('lnx2')"><div class="ndot"></div>lnx2</div>
+    <div class="ntab warn" id="tab-lnx2b" onclick="switchNode('lnx2b')"><div class="ndot"></div>lnx2b</div>
+    <div class="ntab" id="tab-dc01" onclick="switchNode('dc01')"><div class="ndot"></div>dc01 (AD)</div>
+    <div class="ntab" id="tab-winclt" onclick="switchNode('winclt')"><div class="ndot"></div>winclt</div>
+    <div class="ntab" id="tab-partner" onclick="switchNode('partner')"><div class="ndot"></div>partner01</div>
+    <div class="ntab" id="tab-linclt" onclick="switchNode('linclt')"><div class="ndot"></div>linclt</div>
+  </div>
+  <!-- MODE BANNERS -->
+    <div id="trouble-banner" style="display:none;background:rgba(248,81,73,0.1);border-bottom:1px solid rgba(248,81,73,0.3);padding:7px 14px;font-size:11px;flex-shrink:0">
+      <span style="color:#f85149;font-weight:700">Troubleshoot Mode</span>
+      <span style="color:#8b949e;margin-left:8px">Ada 4 bug tersembunyi &mdash; temukan dan perbaiki semuanya!</span>
+      <span style="color:#8b949e;margin-left:8px">Gunakan <code style="font-family:monospace;color:#e3b341">cat</code>, <code style="font-family:monospace;color:#e3b341">ip route</code>, <code style="font-family:monospace;color:#e3b341">sysctl</code>, <code style="font-family:monospace;color:#e3b341">iptables -t nat -L</code></span>
+    </div>
+    <div id="exam-banner" style="display:none;background:rgba(248,81,73,0.07);border-bottom:1px solid rgba(248,81,73,0.2);padding:7px 14px;font-size:11px;flex-shrink:0;display:none">
+      <span style="color:#f85149;font-weight:700">Ujian Mode</span>
+      <span style="color:#8b949e;margin-left:8px">Hint tidak tersedia &mdash; kerjakan mandiri dalam 45 menit</span>
+    </div>
+    <div class="term-wrap" style="position:relative">
+    <div class="term-titlebar">
+      <div class="tdot tdot-r"></div><div class="tdot tdot-y"></div><div class="tdot tdot-g"></div>
+      <div class="term-lbl" id="term-lbl">lnx01 (gateway) &mdash; bash</div>
+      <div class="term-badge tb-err" id="term-badge">NOT CONFIGURED</div>
+    </div>
+    <div class="term-out" id="term-out">
+      <p class="tl tinf">Lab Modul A v5 &mdash; LKS ITNS 2026 (Topologi Asli)</p>
+      <p class="tl tdim">7 node: lnx01-gw &middot; lnx2 &middot; lnx2b &middot; dc01 &middot; winclt &middot; partner01 &middot; linclt</p>
+      <p class="tl tdim">Ketik <span class="tinf">help</span> atau <span class="tinf">guide</span></p>
+      <p class="tl"></p>
+    </div>
+    <div class="term-inp-row">
+      <span class="t-prompt" id="t-prompt">root@lnx01:~#&nbsp;</span>
+      <input class="t-inp" id="t-inp" autocomplete="off" spellcheck="false" placeholder="ketik perintah..." onkeydown="onKey(event)">
+      <button class="t-run" onclick="runCmd()">&#9654; Run</button>
+    </div>
+    <div class="nano-overlay" id="nano">
+      <div class="nano-bar" id="nano-bar">GNU nano</div>
+      <div class="nano-ed" id="nano-ed" contenteditable="true" spellcheck="false"></div>
+      <div class="nano-stat" id="nano-stat">^S Simpan  ^X Keluar</div>
+      <div class="nano-help"><span>^X Keluar</span><span>^S Simpan</span></div>
+    </div>
+  </div>
+  <div class="qbar" id="qbar"></div>
+</div>
+</div>
+<script>
+
+// ═══════════════════════════════════════════════
+// STATE — single source of truth
+// ═══════════════════════════════════════════════
+const S = {
+  mode: 'lab',
+  node: 'lnx01',
+  score: 0,
+  timerSec: 45*60,
+  timerInt: null,
+  history: [], histIdx: -1,
+  nanoFile: '', nanoOrig: '',
+
+  // config flags
+  netplanGW: false,
+  gwRouteOK: false,
+  ipFwd: false,
+  natOK: false,
+  lnx2OK: false,
+  lnx2bOK: false,
+  ntpOK: false,
+  adJoined: false,
+  dnsOK: false,
+  dc01DNS: false,
+  dc01AD: false,
+  wincltJoined: false,
+  partnerRouteOK: false,
+
+  scores: {
+    iface:false, ip:false, fwd:false, nat:false, 'gw-inet':false,
+    'lnx2-ip':false, 'lnx2b-ip':false, 'lnx2-ping':false,
+    'dc01-dns':false, 'dc01-ad':false, 'winclt-join':false, 'winclt-ping':false,
+    'lnx2-lnx2b':false,
+    ntp:false, 'dns-resolve':false, realm:false,
+    'partner-rt':false, 'partner-ping':false, 'linclt-ping':false,
+    'dc01-dhcp':false, 'winclt-dns':false, 'id-verify':false, 'ssh-ad':false
+  },
+  pts: {
+    iface:5, ip:10, fwd:10, nat:15, 'gw-inet':5,
+    'lnx2-ip':5, 'lnx2b-ip':5, 'lnx2-ping':5,
+    'dc01-dns':10, 'dc01-ad':10, 'winclt-join':10, 'winclt-ping':5,
+    'lnx2-lnx2b':10,
+    ntp:5, 'dns-resolve':5, realm:20,
+    'partner-rt':10, 'partner-ping':5, 'linclt-ping':10, 'dc01-dhcp':5, 'winclt-dns':5, 'id-verify':5, 'ssh-ad':5
+  },
+
+  nodes: {
+    lnx01:   {prompt:'root@lnx01:~# ',      lbl:'lnx01 (gateway) \u2014 bash', ip:'',             gw:'',             dns:'8.8.8.8',    os:'linux'},
+    lnx2:    {prompt:'root@lnx2:~# ',       lbl:'lnx2 \u2014 bash',            ip:'',             gw:'',             dns:'',           os:'linux'},
+    lnx2b:   {prompt:'root@lnx2b:~# ',      lbl:'lnx2b \u2014 bash',           ip:'',             gw:'',             dns:'',           os:'linux'},
+    dc01:    {prompt:'C:\\Users\\Admin> ',   lbl:'dc01 \u2014 Windows Server',  ip:'192.168.1.20', gw:'192.168.1.1',  dns:'127.0.0.1',  os:'windows'},
+    winclt:  {prompt:'C:\\Users\\user> ',    lbl:'winclt \u2014 Windows',       ip:'',             gw:'192.168.1.1',  dns:'',           os:'windows'},
+    partner: {prompt:'root@partner01:~# ',   lbl:'partner01 \u2014 bash',       ip:'203.0.113.2',  gw:'203.0.113.1',  dns:'8.8.8.8',    os:'linux'},
+    linclt:  {prompt:'root@linclt:~# ',      lbl:'linclt \u2014 bash',          ip:'192.168.2.10', gw:'192.168.2.1',  dns:'8.8.8.8',    os:'linux'},
+  },
+
+  files: {
+    'lnx01:/etc/netplan/00-installer-config.yaml':
+`network:
+  version: 2
+  ethernets:
+    eth0:
+      addresses:
+        - 203.0.113.6/30
+      routes:
+        - to: default
+          via: 203.0.113.5
+      nameservers:
+        addresses: [8.8.8.8]
+    eth1:
+      addresses:
+        - 192.168.1.1/24`,
+    'lnx2:/etc/netplan/00-installer-config.yaml':
+`network:
+  version: 2
+  ethernets:
+    eth0:
+      addresses:
+        - 192.168.1.11/24
+      routes:
+        - to: default
+          via: 192.168.1.1
+      nameservers:
+        addresses:
+          - 192.168.1.20`,
+    'lnx2b:/etc/netplan/00-installer-config.yaml':
+`network:
+  version: 2
+  ethernets:
+    eth0:
+      addresses:
+        - 192.168.1.12/24
+      routes:
+        - to: default
+          via: 192.168.1.1
+      nameservers:
+        addresses:
+          - 192.168.1.20`,
+    'lnx01:/etc/sysctl.conf': `# /etc/sysctl.conf\n# Hapus # untuk aktifkan:\n# net.ipv4.ip_forward=1`,
+    'lnx2:/etc/resolv.conf': `nameserver 8.8.8.8`,
+    'dc01:/etc/dns-zones/lab.local.zone':
+`; Zone file LAB.LOCAL
+$TTL 86400
+@   IN SOA dc01.lab.local. admin.lab.local. (2026062501 3600 900 604800 86400)
+@   IN NS  dc01.lab.local.
+dc01    IN A  192.168.1.20
+lnx2    IN A  192.168.1.11
+lnx2b   IN A  192.168.1.12
+winclt  IN A  192.168.1.50`,
+  }
+};
+
+// ═══════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function addL(html,cls='to'){
+  const out=document.getElementById('term-out');
+  const p=document.createElement('p');p.className='tl '+cls;p.innerHTML=html;
+  out.appendChild(p);out.scrollTop=out.scrollHeight;
+}
+function blank(){addL('','');}
+function printP(cmd){addL(`<span class="tp">${esc(S.nodes[S.node].prompt)}</span><span class="tc">${esc(cmd)}</span>`);}
+function fill(cmd){document.getElementById('t-inp').value=cmd;document.getElementById('t-inp').focus();}
+function toast(msg,type='ok',dur=3000){
+  const t=document.createElement('div');
+  t.className=`toast t-${type}`;t.textContent=msg;
+  document.body.appendChild(t);setTimeout(()=>t.remove(),dur);
+}
+
+// ═══════════════════════════════════════════════
+// MODE
+// ═══════════════════════════════════════════════
+function resetState(){
+  S.score=0;
+  Object.keys(S.scores).forEach(k=>S.scores[k]=false);
+  S.netplanGW=false;S.gwRouteOK=false;S.ipFwd=false;S.natOK=false;
+  S.lnx2OK=false;S.lnx2bOK=false;S.ntpOK=false;S.adJoined=false;
+  S.dnsOK=false;S.dc01DNS=false;S.dc01AD=false;S.wincltJoined=false;S.partnerRouteOK=false;
+  S.nodes.lnx01.ip='';S.nodes.lnx2.ip='';S.nodes.lnx2b.ip='';
+  S.nodes.winclt.ip='';S.nodes.winclt.dns='';
+  document.getElementById('score-disp').textContent='0 / 180 pts';
+  document.querySelectorAll('.task-item').forEach(t=>t.classList.remove('done'));
+  document.querySelectorAll('.ntab').forEach(t=>{t.classList.remove('ok');});
+  document.getElementById('tab-lnx01').className='ntab active err';
+  document.getElementById('tab-lnx2').className='ntab warn';
+  document.getElementById('tab-lnx2b').className='ntab warn';
+  document.getElementById('tab-dc01').className='ntab';
+  document.getElementById('tab-winclt').className='ntab';
+  document.getElementById('tab-partner').className='ntab';
+  document.getElementById('tab-linclt').className='ntab';
+  updateTaskUI();
+}
+
+function injectTroublesBugs(){
+  // BUG 1: Gateway WAN salah (203.0.113.99 bukan .5)
+  S.files['lnx01:/etc/netplan/00-installer-config.yaml']=`network:
+  version: 2
+  ethernets:
+    eth0:
+      addresses:
+        - 203.0.113.6/30
+      routes:
+        - to: default
+          via: 203.0.113.99
+      nameservers:
+        addresses: [8.8.8.8]
+    eth1:
+      addresses:
+        - 192.168.1.1/24`;
+
+  // BUG 2: sysctl.conf - ip_forward masih di-comment
+  S.files['lnx01:/etc/sysctl.conf']=`# /etc/sysctl.conf
+# BUG: ip_forward tidak aktif!
+# net.ipv4.ip_forward=1
+vm.swappiness = 10`;
+
+  // BUG 3: lnx2 DNS salah (8.8.8.8 bukan 192.168.1.20)
+  S.files['lnx2:/etc/netplan/00-installer-config.yaml']=`network:
+  version: 2
+  ethernets:
+    eth0:
+      addresses:
+        - 192.168.1.11/24
+      routes:
+        - to: default
+          via: 192.168.1.1
+      nameservers:
+        addresses:
+          - 8.8.8.8`;
+
+  // BUG 4: resolv.conf lnx2 salah
+  S.files['lnx2:/etc/resolv.conf']=`# BUG: nameserver salah!
+nameserver 8.8.8.8`;
+
+  // Simulasikan lnx2 sudah punya IP tapi DNS salah dan NAT tidak ada
+  S.lnx2OK=true;
+  S.nodes.lnx2.ip='192.168.1.11';
+  S.nodes.lnx2.gw='192.168.1.1';
+  // Gateway sudah punya IP tapi route salah dan ipfwd/nat tidak ada
+  S.netplanGW=true;
+  S.gwRouteOK=false; // BUG 1: route salah
+  S.nodes.lnx01.ip='203.0.113.6';
+  // ipFwd=false (BUG 2), natOK=false (BUG 3), dnsOK=false (BUG 4)
+}
+
+function setMode(m){
+  S.mode=m;
+  ['lab','trouble','exam'].forEach(x=>document.getElementById('btn-'+x).classList.toggle('active',x===m));
+  const timer=document.getElementById('timer');
+  if(S.timerInt)clearInterval(S.timerInt);
+  timer.style.display='none';
+
+  // Reset files ke default dulu
+  S.files['lnx01:/etc/netplan/00-installer-config.yaml']=`network:
+  version: 2
+  ethernets:
+    eth0:
+      addresses:
+        - 203.0.113.6/30
+      routes:
+        - to: default
+          via: 203.0.113.5
+      nameservers:
+        addresses: [8.8.8.8]
+    eth1:
+      addresses:
+        - 192.168.1.1/24`;
+  S.files['lnx01:/etc/sysctl.conf']=`# /etc/sysctl.conf\n# Hapus # untuk aktifkan:\n# net.ipv4.ip_forward=1`;
+  S.files['lnx2:/etc/netplan/00-installer-config.yaml']=`network:\n  version: 2\n  ethernets:\n    eth0:\n      addresses:\n        - 192.168.1.11/24\n      routes:\n        - to: default\n          via: 192.168.1.1\n      nameservers:\n        addresses:\n          - 192.168.1.20`;
+  S.files['lnx2:/etc/resolv.conf']=`nameserver 8.8.8.8`;
+
+  if(m==='trouble'){
+    resetState();
+    injectTroublesBugs();
+    document.getElementById('hdr-mode').textContent='Troubleshoot';
+    clearTerm();
+    addL('<span class="twarn">╔══ TROUBLESHOOT MODE ══╗</span>');
+    addL('<span class="twarn">Ada 4 bug yang sengaja disuntikkan ke jaringan!</span>');
+    addL('');
+    addL('<span class="tinf">Bug yang harus ditemukan dan diperbaiki:</span>');
+    addL('  <span class="twarn">BUG 1</span>: Default gateway WAN di lnx01 salah');
+    addL('  <span class="twarn">BUG 2</span>: IP Forwarding tidak aktif di lnx01');
+    addL('  <span class="twarn">BUG 3</span>: NAT masquerade tidak dikonfigurasi');
+    addL('  <span class="twarn">BUG 4</span>: DNS di lnx2 menunjuk ke server yang salah');
+    addL('');
+    addL('<span class="tdim">Gunakan: cat, ip route, sysctl, iptables -t nat -L, cat /etc/resolv.conf</span>');
+    addL('<span class="tdim">Ketik <span class="tinf">check-all</span> untuk lihat status saat ini</span>');
+    blank();
+    // Update banner
+    document.getElementById('trouble-banner').style.display='block';
+    document.getElementById('exam-banner').style.display='none';
+  } else if(m==='exam'){
+    resetState();
+    timer.style.display='block';
+    S.timerSec=45*60;updateTimer();
+    S.timerInt=setInterval(()=>{S.timerSec--;updateTimer();if(S.timerSec<=0){clearInterval(S.timerInt);endExam();}},1000);
+    document.getElementById('hdr-mode').textContent='Ujian 45 Menit';
+    clearTerm();
+    addL('<span class="tinf">╔══ UJIAN MODE — 45 MENIT ══╗</span>');
+    addL('<span class="tdim">• Konfigurasi semua node dari nol</span>');
+    addL('<span class="tdim">• Hint TIDAK tersedia — harus mandiri</span>');
+    addL('<span class="tdim">• Grade otomatis di akhir: Emas/Perak/Perunggu</span>');
+    addL('<span class="tdim">• Ketik <span class="tinf">guide</span> untuk lihat checklist target</span>');
+    blank();
+    document.getElementById('trouble-banner').style.display='none';
+    document.getElementById('exam-banner').style.display='block';
+  } else {
+    // Lab mode
+    resetState();
+    document.getElementById('hdr-mode').textContent='Latihan';
+    clearTerm();
+    addL('<span class="tok">╔══ LAB MODE — Latihan Bebas ══╗</span>');
+    addL('<span class="tdim">• Hint tersedia di setiap task</span>');
+    addL('<span class="tdim">• Tidak ada timer</span>');
+    addL('<span class="tdim">• Eksplorasi semua perintah dengan bebas</span>');
+    addL('<span class="tdim">• Ketik <span class="tinf">guide</span> untuk panduan langkah demi langkah</span>');
+    blank();
+    document.getElementById('trouble-banner').style.display='none';
+    document.getElementById('exam-banner').style.display='none';
+  }
+  switchNode(S.node);
+}
+function updateTimer(){
+  const m=String(Math.floor(S.timerSec/60)).padStart(2,'0');
+  const s=String(S.timerSec%60).padStart(2,'0');
+  const el=document.getElementById('timer');
+  el.textContent=`${m}:${s}`;el.classList.toggle('danger',S.timerSec<300);
+}
+function endExam(){
+  const pct=Math.round(S.score/160*100);
+  const grade=pct>=90?'EMAS':pct>=75?'PERAK':pct>=60?'PERUNGGU':'Perlu latihan';
+  clearTerm();
+  addL(`<span class="twarn">\u2554\u2550\u2550 WAKTU HABIS \u2550\u2550\u2557</span>`);
+  addL(`Skor: <span class="tok">${S.score}/160 (${pct}%)</span>`);
+  addL(`Grade: <span class="twarn">${grade}</span>`);blank();
+}
+
+// ═══════════════════════════════════════════════
+// SOAL TABS
+// ═══════════════════════════════════════════════
+function switchSoal(i){
+  document.querySelectorAll('.soal-sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.soal-tab').forEach(t=>t.classList.remove('active'));
+  const sid=i==='topo'?'soal-topo':'soal-'+i;
+  const tid=i==='topo'?'stab-topo':'stab-'+i;
+  document.getElementById(sid).classList.add('active');
+  document.getElementById(tid).classList.add('active');
+  const layout=document.getElementById('main-layout');
+  const ta=document.getElementById('term-area');
+  const sp=document.getElementById('soal-panel');
+  if(i==='topo'){
+    layout.style.gridTemplateColumns='1fr';
+    ta.style.display='none';sp.style.borderRight='none';
+  } else {
+    layout.style.gridTemplateColumns='390px 1fr';
+    ta.style.display='flex';sp.style.borderRight='1px solid var(--b)';
+  }
+}
+function toggleHint(id){
+  if(S.mode==='exam'){
+    toast('Hint tidak tersedia di mode Ujian!','er');
+    return;
+  }
+  if(S.mode==='trouble'){
+    // In trouble mode, hints still available but limited
+    document.getElementById(id).classList.toggle('show');
+    return;
+  }
+  document.getElementById(id).classList.toggle('show');
+}
+function goCmd(nid,cmd){
+  const sm={lnx01:0,lnx2:1,lnx2b:1,dc01:1,winclt:1,partner:3,linclt:3};
+  switchSoal(sm[nid]??0);switchNode(nid);
+  document.getElementById('t-inp').value=cmd;document.getElementById('t-inp').focus();
+}
+
+// ═══════════════════════════════════════════════
+// SCORING
+// ═══════════════════════════════════════════════
+function award(key){
+  if(S.scores[key])return;
+  S.scores[key]=true;
+  const pts=S.pts[key]||0;
+  S.score+=pts;
+  const el=document.getElementById('sc-'+key);
+  if(el)el.classList.add('pass');
+  document.getElementById('score-disp').textContent=`${S.score} / 160 pts`;
+  toast(`+${pts} pts \u2014 ${key}`,'ok');
+  updateTaskUI();
+}
+function updateTaskUI(){
+  const map={
+    iface:'task-iface', ip:'task-ip', fwd:'task-fwd', nat:'task-nat', 'gw-inet':'task-gw-inet',
+    'lnx2-ip':'task-lnx2-ip', 'lnx2b-ip':'task-lnx2b-ip', 'lnx2-ping':'task-lnx2-ping',
+    'dc01-dns':'task-dc01-dns', 'dc01-ad':'task-dc01-ad',
+    'winclt-join':'task-winclt-set', 'winclt-ping':'task-winclt-ping',
+    'lnx2-lnx2b':'task-lnx2-lnx2b',
+    ntp:'task-ntp', 'dns-resolve':'task-dns-ok', realm:'task-realm',
+    'partner-rt':'task-partner-rt', 'partner-ping':'task-partner-ping', 'linclt-ping':'task-linclt-ping',
+    'dc01-dhcp':'task-dc01-dhcp', 'winclt-dns':'task-winclt-dns', 'id-verify':'task-id-verify', 'ssh-ad':'task-ssh-ad'
+  };
+  Object.entries(map).forEach(([k,tid])=>{
+    if(S.scores[k]){const el=document.getElementById(tid);if(el)el.classList.add('done');}
+  });
+  const groups=[
+    {arr:['iface','ip','fwd','nat','gw-inet'],n:'1'},
+    {arr:['lnx2-ip','lnx2b-ip','lnx2-ping','dc01-dns','dc01-ad','winclt-join','winclt-ping','lnx2-lnx2b','dc01-dhcp','winclt-dns'],n:'2'},
+    {arr:['ntp','dns-resolve','realm','id-verify','ssh-ad'],n:'3'},
+    {arr:['partner-rt','partner-ping','linclt-ping'],n:'4'}
+  ];
+  groups.forEach(({arr,n})=>{
+    const done=arr.filter(k=>S.scores[k]).length;
+    const pf=document.getElementById('pf-s'+n);const pl=document.getElementById('prog-s'+n);
+    if(pf)pf.style.width=(done/arr.length*100)+'%';
+    if(pl)pl.textContent=`${done}/${arr.length}`;
+    const tab=document.getElementById('stab-'+(parseInt(n)-1));
+    if(tab&&done===arr.length)tab.classList.add('done');
+  });
+}
+
+// ═══════════════════════════════════════════════
+// SWITCH NODE
+// ═══════════════════════════════════════════════
+function switchNode(id){
+  S.node=id;
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  const nd=S.nodes[id];
+  document.getElementById('term-lbl').textContent=nd.lbl;
+  const pr=document.getElementById('t-prompt');
+  pr.textContent=nd.prompt;pr.className='t-prompt'+(nd.os==='windows'?' win':'');
+  clearTerm();
+  addL(`<span class="tdim">\u2500\u2500 ${id} | IP: ${nd.ip||'belum dikonfigurasi'} \u2500\u2500</span>`);blank();
+  updateBadge();updateQbar();
+}
+function clearTerm(){document.getElementById('term-out').innerHTML='';}
+function updateBadge(){
+  const el=document.getElementById('term-badge');
+  const badges={
+    lnx01: S.natOK?['tb-ok','CONFIGURED']:S.netplanGW?['tb-warn','PARTIAL']:['tb-err','NOT CONFIGURED'],
+    lnx2:  S.adJoined?['tb-ok','AD JOINED']:S.lnx2OK?['tb-warn','NET OK']:['tb-warn','NEEDS CONFIG'],
+    lnx2b: S.lnx2bOK?['tb-ok','CONFIGURED']:['tb-warn','NEEDS CONFIG'],
+    dc01:  S.dc01AD?['tb-ok','AD READY']:S.dc01DNS?['tb-win','DNS ONLY']:['tb-win','WINDOWS SERVER'],
+    winclt:S.wincltJoined?['tb-ok','DOMAIN JOINED']:['tb-win','WORKGROUP'],
+    partner:S.partnerRouteOK?['tb-ok','ROUTE OK']:['tb-warn','NO ROUTE'],
+    linclt:S.scores['linclt-ping']?['tb-ok','CONNECTED']:['tb-warn','ISOLATED'],
+  };
+  const [cls,txt]=badges[S.node]||['tb-win','READY'];
+  el.className='term-badge '+cls;el.textContent=txt;
+}
+
+// ═══════════════════════════════════════════════
+// QUICK BAR
+// ═══════════════════════════════════════════════
+function updateQbar(){
+  const qb=document.getElementById('qbar');qb.innerHTML='';
+  // In trouble mode, show diagnostic commands
+  if(S.mode==='trouble'){
+    const troubleCmds={
+      lnx01:[
+        ['cat /etc/netplan/00-installer-config.yaml','hl'],['ip route show','hl'],
+        ['sysctl net.ipv4.ip_forward','hl'],['iptables -t nat -L -n','hl'],
+        ['check-all','hl-g'],['hint','hl-g'],
+        ['nano /etc/netplan/00-installer-config.yaml',''],
+        ['sysctl -w net.ipv4.ip_forward=1',''],
+        ['iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE',''],
+      ],
+      lnx2:[
+        ['cat /etc/resolv.conf','hl'],['cat /etc/netplan/00-installer-config.yaml','hl'],
+        ['dig 8.8.8.8 lab.local',''],['ping -c 3 8.8.8.8',''],
+        ['check-all','hl-g'],['hint','hl-g'],
+        ['nano /etc/netplan/00-installer-config.yaml',''],
+        ['netplan apply',''],
+      ],
+    };
+    const tc=troubleCmds[S.node]||[['check-all','hl-g'],['hint','hl-g'],['ip addr show',''],['ping -c 3 192.168.1.11','']];
+    tc.forEach(([cc,cls])=>{const b=document.createElement('button');b.className='qcmd '+cls;b.textContent=cc;b.onclick=()=>fill(cc);qb.appendChild(b);});
+    return;
+  }
+  const cmdsMap={
+    lnx01:[
+      ['ip link show','hl'],['ip addr show',''],['ip route show',''],
+      ['nano /etc/netplan/00-installer-config.yaml','hl-g'],
+      ['netplan apply','hl-g'],
+      ['sysctl -w net.ipv4.ip_forward=1','hl'],
+      ['iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE','hl'],
+      ['ping -c 3 8.8.8.8',''],
+    ],
+    lnx2:[
+      ['ip addr show',''],['ip route show',''],
+      ['nano /etc/netplan/00-installer-config.yaml','hl-g'],
+      ['netplan apply','hl-g'],
+      ['ping -c 3 192.168.1.1','hl'],['ping -c 3 8.8.8.8',''],
+      ['timedatectl set-ntp true',''],
+      ['realm discover LAB.LOCAL',''],
+      ['realm join LAB.LOCAL -U Administrator','hl'],
+    ],
+    lnx2b:[
+      ['ip addr show',''],
+      ['nano /etc/netplan/00-installer-config.yaml','hl-g'],
+      ['netplan apply','hl-g'],
+      ['ping -c 3 192.168.1.1','hl'],
+    ],
+    dc01:[
+      ['ipconfig /all','hl'],['service-start DNS','hl-g'],
+      ['service-start AD','hl-g'],['nslookup lab.local 127.0.0.1',''],
+      ['ss -tulpn',''],['net user /domain',''],
+    ],
+    winclt:[
+      ['ipconfig /all','hl'],['ipconfig-set 192.168.1.50','hl-g'],
+      ['ping 192.168.1.1',''],['ping 192.168.1.11','hl'],
+      ['netdom join winclt /domain:LAB.LOCAL /userd:Administrator','hl'],
+    ],
+    partner:[
+      ['ip addr show',''],['ip route show',''],
+      ['ip route add 192.168.1.0/24 via 203.0.113.6','hl-g'],
+      ['ping -c 3 192.168.1.11','hl'],
+      ['traceroute 192.168.1.11',''],
+    ],
+    linclt:[
+      ['ip addr show',''],['ip route show',''],
+      ['ping -c 3 192.168.2.1',''],
+      ['ping -c 3 192.168.1.11','hl'],
+      ['traceroute 192.168.1.11',''],
+    ],
+  };
+  (cmdsMap[S.node]||[]).forEach(([c,cls])=>{
+    const b=document.createElement('button');
+    b.className='qcmd '+cls;b.textContent=c;b.onclick=()=>fill(c);qb.appendChild(b);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// TERMINAL INPUT
+// ═══════════════════════════════════════════════
+function onKey(e){
+  if(e.key==='Enter'){runCmd();return;}
+  if(e.key==='ArrowUp'){S.histIdx=Math.min(S.histIdx+1,S.history.length-1);document.getElementById('t-inp').value=S.history[S.histIdx]||'';}
+  if(e.key==='ArrowDown'){S.histIdx=Math.max(S.histIdx-1,-1);document.getElementById('t-inp').value=S.histIdx>=0?S.history[S.histIdx]:'';}
+}
+function runCmd(){
+  const inp=document.getElementById('t-inp');const cmd=inp.value.trim();if(!cmd)return;
+  S.history.unshift(cmd);S.histIdx=-1;inp.value='';
+  printP(cmd);simulate(cmd);
+}
+
+// ═══════════════════════════════════════════════
+// NANO EDITOR
+// ═══════════════════════════════════════════════
+function openNano(path,content){
+  S.nanoFile=path;S.nanoOrig=content;
+  document.getElementById('nano-bar').textContent=`GNU nano \u2014 ${path}`;
+  document.getElementById('nano-ed').textContent=content;
+  document.getElementById('nano').classList.add('show');
+  document.getElementById('nano-ed').focus();
+  document.addEventListener('keydown',nanoKey);
+}
+function nanoKey(e){
+  if(e.ctrlKey&&(e.key==='s'||e.key==='S')){
+    e.preventDefault();saveNano();
+    document.getElementById('nano-stat').textContent=`Tersimpan: ${S.nanoFile}  |  ^X keluar`;
+    toast('File disimpan!','ok');
+  }
+  if(e.ctrlKey&&(e.key==='x'||e.key==='X')){
+    e.preventDefault();
+    if(document.getElementById('nano-ed').textContent!==S.nanoOrig)saveNano();
+    closeNano();
+  }
+}
+function saveNano(){
+  const content=document.getElementById('nano-ed').textContent;
+  const key=`${S.node}:${S.nanoFile}`;
+  S.files[key]=content;S.files[S.nanoFile]=content;
+  addL(`<span class="tok">\u2713 Disimpan: ${esc(S.nanoFile)}</span>`);
+  // auto detect DNS fix
+  if(S.nanoFile.includes('resolv')&&content.includes('192.168.1.20')){
+    S.dnsOK=true;award('dns-resolve');toast('DNS menunjuk ke dc01!','ok');
+  }
+  // detect netplan fix for resolv
+  if(S.nanoFile.includes('netplan')&&content.includes('192.168.1.20')&&S.node==='lnx2'){
+    S.dnsOK=true;
+  }
+}
+function closeNano(){
+  document.getElementById('nano').classList.remove('show');
+  document.removeEventListener('keydown',nanoKey);
+  document.getElementById('t-inp').focus();
+}
+
+// ═══════════════════════════════════════════════
+// CAN REACH
+// ═══════════════════════════════════════════════
+function canReach(nd,target){
+  const isNet1=target.startsWith('192.168.1.');
+  const isNet2=target.startsWith('192.168.2.');
+  const isGW=target==='192.168.1.1';
+  const isInet=['8.8.8.8','1.1.1.1','google.com'].some(h=>target.includes(h));
+  if(nd==='lnx01'){
+    if(isNet1)return{ok:S.netplanGW};
+    if(isInet)return S.netplanGW&&S.gwRouteOK?{ok:true}:{ok:false,hint:'Netplan belum diapply atau route ISP salah.'};
+    return{ok:S.netplanGW};
+  }
+  if(nd==='lnx2'){
+    if(isGW||isNet1)return S.lnx2OK?{ok:true}:{ok:false,hint:'Konfigurasi netplan lnx2 dulu.'};
+    if(isInet)return S.lnx2OK&&S.ipFwd&&S.natOK?{ok:true}:{ok:false,hint:!S.lnx2OK?'Konfigurasi lnx2 dulu.':!S.ipFwd?'ip_forward belum aktif di lnx01!':'NAT belum aktif di lnx01!'};
+    return{ok:S.lnx2OK};
+  }
+  if(nd==='lnx2b'){
+    if(isGW||isNet1)return S.lnx2bOK?{ok:true}:{ok:false,hint:'Konfigurasi netplan lnx2b dulu.'};
+    if(isInet)return S.lnx2bOK&&S.ipFwd&&S.natOK?{ok:true}:{ok:false,hint:'Gateway belum dikonfigurasi penuh.'};
+    return{ok:S.lnx2bOK};
+  }
+  if(nd==='winclt'){
+    if(!S.nodes.winclt.ip)return{ok:false,hint:'Set IP dulu: ipconfig-set 192.168.1.50'};
+    if(isGW||isNet1)return{ok:true};
+    if(isInet)return S.natOK&&S.ipFwd?{ok:true}:{ok:false,hint:'Gateway belum dikonfigurasi.'};
+    return{ok:true};
+  }
+  if(nd==='partner'){
+    if(isNet1)return S.partnerRouteOK&&S.natOK&&S.ipFwd?{ok:true}:{ok:false,hint:!S.partnerRouteOK?'Tambah static route dulu!':!S.natOK?'NAT di lnx01 belum aktif!':'ip_forward di lnx01 belum aktif!'};
+    return{ok:true};
+  }
+  if(nd==='linclt'){
+    if(isNet2||target==='192.168.2.1')return{ok:true};
+    if(isNet1)return S.partnerRouteOK&&S.natOK&&S.ipFwd?{ok:true}:{ok:false,hint:'Static route di partner01 + NAT + ip_forward di lnx01 harus aktif semua.'};
+    return{ok:true};
+  }
+  return{ok:true};
+}
+
+// ═══════════════════════════════════════════════
+// PACKET ANIMATION
+// ═══════════════════════════════════════════════
+const nodePos={lnx01:{x:220,y:96},lnx2:{x:176,y:192},lnx2b:{x:216,y:192},dc01:{x:258,y:192},winclt:{x:300,y:192},partner:{x:46,y:90},linclt:{x:46,y:50},internet:{x:152,y:42}};
+function animPkt(nd,target,ok){
+  const svg=document.getElementById('topo-mini-svg');if(!svg)return;
+  const from=nodePos[nd]||nodePos.lnx01;
+  let to;
+  if(target.includes('8.8.8')||target.includes('google'))to=nodePos.internet;
+  else if(target==='192.168.1.1')to=nodePos.lnx01;
+  else if(target==='192.168.1.11')to=nodePos.lnx2;
+  else if(target==='192.168.1.12')to=nodePos.lnx2b;
+  else if(target==='192.168.1.20')to=nodePos.dc01;
+  else if(target==='192.168.1.50')to=nodePos.winclt;
+  else to=nodePos.internet;
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('r','4');c.setAttribute('fill',ok?'#3fb950':'#f85149');c.setAttribute('opacity','0.9');
+  svg.appendChild(c);let t=0;const dur=60;
+  function step(){t++;const p=t/dur;c.setAttribute('cx',from.x+(to.x-from.x)*p);c.setAttribute('cy',from.y+(to.y-from.y)*p);if(t<dur)requestAnimationFrame(step);else svg.removeChild(c);}
+  requestAnimationFrame(step);
+}
+
+// ═══════════════════════════════════════════════
+// MAIN SIMULATE
+// ═══════════════════════════════════════════════
+function simulate(raw){
+  const cmd=raw.toLowerCase().trim();
+  const nd=S.node;
+
+  if(cmd==='help'){
+    addL('<span class="tinf">\u2500\u2500 Perintah Linux \u2500\u2500</span>');
+    addL('  ip link show | ip addr show | ip route show');
+    addL('  ping -c N &lt;host&gt; | traceroute &lt;host&gt;');
+    addL('  dig &lt;domain&gt; | nslookup &lt;domain&gt;');
+    addL('  cat &lt;file&gt; | nano &lt;file&gt; | netplan apply');
+    addL('  sysctl -w net.ipv4.ip_forward=1');
+    addL('  iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE');
+    addL('  timedatectl | timedatectl set-ntp true');
+    addL('  realm discover | realm join LAB.LOCAL -U Administrator | realm list');
+    addL('  ip route add 192.168.1.0/24 via 203.0.113.6');
+    addL('<span class="tinf">\u2500\u2500 Windows (dc01/winclt) \u2500\u2500</span>');
+    addL('  ipconfig /all | ipconfig-set &lt;IP&gt;');
+    addL('  service-start DNS | service-start AD');
+    addL('  netdom join winclt /domain:LAB.LOCAL /userd:Administrator');
+    addL('  nslookup | net user /domain');
+    addL('<span class="tinf">\u2500\u2500 Lab utils \u2500\u2500</span>');
+    addL('  guide | check-all | hint | clear');
+    blank();return;
+  }
+
+  if(cmd==='guide'){
+    addL('<span class="tinf">\u2554\u2550\u2550 Panduan Modul A \u2550\u2550\u2557</span>');
+    const ok='<span class="tok">[\u2713]</span>',no='<span class="ter">[\u2717]</span>';
+    addL(`<span class="tinf">lnx01-gw:</span>`);
+    addL(`  ${S.netplanGW&&S.gwRouteOK?ok:no} netplan apply (IP eth0+eth1, route 203.0.113.5)`);
+    addL(`  ${S.ipFwd?ok:no} sysctl -w net.ipv4.ip_forward=1`);
+    addL(`  ${S.natOK?ok:no} iptables NAT masquerade`);
+    addL(`<span class="tinf">lnx2:</span>`);
+    addL(`  ${S.lnx2OK?ok:no} netplan apply (192.168.1.11, GW .1.1, DNS .1.20)`);
+    addL(`  ${S.ntpOK?ok:no} timedatectl set-ntp true`);
+    addL(`  ${S.adJoined?ok:no} realm join LAB.LOCAL -U Administrator`);
+    addL(`<span class="tinf">lnx2b:</span>`);
+    addL(`  ${S.lnx2bOK?ok:no} netplan apply (192.168.1.12, GW .1.1)`);
+    addL(`<span class="tinf">dc01:</span>`);
+    addL(`  ${S.dc01DNS?ok:no} service-start DNS`);
+    addL(`  ${S.dc01AD?ok:no} service-start AD`);
+    addL(`<span class="tinf">winclt:</span>`);
+    addL(`  ${S.nodes.winclt.ip?ok:no} ipconfig-set 192.168.1.50`);
+    addL(`  ${S.wincltJoined?ok:no} netdom join domain LAB.LOCAL`);
+    addL(`<span class="tinf">partner01 + linclt:</span>`);
+    addL(`  ${S.partnerRouteOK?ok:no} ip route add 192.168.1.0/24 via 203.0.113.6`);
+    blank();return;
+  }
+
+  if(cmd==='hint'){
+    if(S.mode==='trouble'){
+      addL('<span class="twarn">\u2550\u2550 Petunjuk Troubleshoot \u2550\u2550</span>');
+      if(!S.gwRouteOK) addL('<span class="twarn">Bug #1: Cek "cat /etc/netplan/00-installer-config.yaml" di lnx01 \u2014 cari baris via:</span>');
+      if(!S.ipFwd) addL('<span class="twarn">Bug #2: Cek "sysctl net.ipv4.ip_forward" \u2014 harus = 1</span>');
+      if(!S.natOK) addL('<span class="twarn">Bug #3: Cek "iptables -t nat -L -n" \u2014 POSTROUTING harus ada MASQUERADE</span>');
+      if(!S.dnsOK) addL('<span class="twarn">Bug #4: Cek "cat /etc/resolv.conf" di lnx2 \u2014 harus 192.168.1.20</span>');
+      if(S.gwRouteOK&&S.ipFwd&&S.natOK&&S.dnsOK) addL('<span class="tok">Semua bug sudah diperbaiki!</span>');
+      blank();return;
+    }
+    const hints={
+      lnx01:!S.netplanGW?'nano /etc/netplan/... \u2192 netplan apply':!S.ipFwd?'sysctl -w net.ipv4.ip_forward=1':!S.natOK?'iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE':'lnx01 selesai! Pindah ke lnx2.',
+      lnx2:!S.lnx2OK?'nano /etc/netplan/... \u2192 netplan apply':!S.ntpOK?'timedatectl set-ntp true':!S.adJoined?'realm join LAB.LOCAL -U Administrator':'lnx2 selesai!',
+      lnx2b:!S.lnx2bOK?'nano /etc/netplan/... \u2192 netplan apply':'lnx2b selesai!',
+      dc01:!S.dc01DNS?'service-start DNS':!S.dc01AD?'service-start AD':'dc01 selesai!',
+      winclt:!S.nodes.winclt.ip?'ipconfig-set 192.168.1.50':!S.wincltJoined?'netdom join winclt /domain:LAB.LOCAL /userd:Administrator':'winclt selesai!',
+      partner:!S.partnerRouteOK?'ip route add 192.168.1.0/24 via 203.0.113.6':'ping -c 3 192.168.1.11',
+      linclt:!S.partnerRouteOK?'Pastikan static route di partner01 sudah ada':'ping -c 3 192.168.1.11',
+    };
+    addL(`<span class="twarn">Hint [${nd}]: ${hints[nd]||'Semua selesai!'}</span>`);blank();return;
+  }
+
+  if(cmd==='check-all'){
+    if(S.mode==='trouble'){
+      addL('<span class="twarn">\u2550\u2550\u2550 Troubleshoot: Status Bug \u2550\u2550\u2550</span>');
+      const bug=(num,label,fixed)=>addL(`  ${fixed?'<span class="tok">[FIXED] Bug #'+num+'</span>':'<span class="ter">[BUG]   Bug #'+num+'</span>'} ${label}`);
+      bug(1,'Gateway route lnx01 (harus via 203.0.113.5)', S.gwRouteOK);
+      bug(2,'IP Forwarding (harus = 1)', S.ipFwd);
+      bug(3,'NAT masquerade (harus ada di POSTROUTING)', S.natOK);
+      bug(4,'DNS lnx2 (harus nameserver 192.168.1.20)', S.dnsOK);
+      addL('');
+      const fixed=[S.gwRouteOK,S.ipFwd,S.natOK,S.dnsOK].filter(Boolean).length;
+      addL(`<span class="${fixed===4?'tok':'twarn'}">${fixed}/4 bug diperbaiki</span>`);
+      blank();return;
+    }
+    addL('<span class="tinf">\u2550\u2550\u2550 Status Konfigurasi \u2550\u2550\u2550</span>');
+    const chk=(l,ok)=>addL(`  ${ok?'<span class="tok">[OK]  </span>':'<span class="ter">[FAIL]</span>'} ${l}`);
+    chk('lnx01: IP eth0 203.0.113.6/30',S.netplanGW);
+    chk('lnx01: IP eth1 192.168.1.1/24',S.netplanGW);
+    chk('lnx01: Route via 203.0.113.5',S.gwRouteOK);
+    chk('lnx01: ip_forward=1',S.ipFwd);
+    chk('lnx01: NAT masquerade',S.natOK);
+    chk('lnx2:  IP 192.168.1.11/24',S.lnx2OK);
+    chk('lnx2b: IP 192.168.1.12/24',S.lnx2bOK);
+    chk('lnx2:  NTP sinkron',S.ntpOK);
+    chk('lnx2:  Join AD LAB.LOCAL',S.adJoined);
+    chk('dc01:  DNS service',S.dc01DNS);
+    chk('dc01:  AD service',S.dc01AD);
+    chk('winclt: IP 192.168.1.50',!!S.nodes.winclt.ip);
+    chk('winclt: Join domain',S.wincltJoined);
+    chk('partner01: static route ke 192.168.1.0/24',S.partnerRouteOK);
+    blank();return;
+  }
+
+  if(cmd==='clear'){clearTerm();return;}
+
+  // ── IP LINK SHOW ──
+  if(cmd==='ip link show'||cmd==='ip l'){
+    if(nd==='lnx01'){
+      addL('2: <span class="tok">eth0</span>: &lt;BROADCAST,MULTICAST,<span class="tok">UP</span>,LOWER_UP&gt; mtu 1500');
+      addL('3: <span class="tok">eth1</span>: &lt;BROADCAST,MULTICAST,<span class="tok">UP</span>,LOWER_UP&gt; mtu 1500');
+      award('iface');
+    } else {
+      addL(`2: <span class="tok">eth0</span>: &lt;BROADCAST,MULTICAST,<span class="tok">UP</span>,LOWER_UP&gt; mtu 1500`);
+    }
+    blank();return;
+  }
+
+  // ── IP ADDR ──
+  if(cmd.startsWith('ip addr')||cmd==='ip a'){
+    addL('1: lo:  inet 127.0.0.1/8');
+    if(nd==='lnx01'){
+      if(S.netplanGW){
+        addL('2: eth0:  inet <span class="tok">203.0.113.6/30</span> scope global eth0');
+        addL('3: eth1:  inet <span class="tok">192.168.1.1/24</span> scope global eth1');
+      } else {
+        addL('2: eth0:  <span class="twarn">inet \u2014 belum dikonfigurasi</span>');
+        addL('3: eth1:  <span class="twarn">inet \u2014 belum dikonfigurasi</span>');
+      }
+    } else if(nd==='lnx2'){
+      addL(S.lnx2OK?'2: eth0:  inet <span class="tok">192.168.1.11/24</span> scope global eth0':'2: eth0:  <span class="twarn">belum dikonfigurasi</span>');
+    } else if(nd==='lnx2b'){
+      addL(S.lnx2bOK?'2: eth0:  inet <span class="tok">192.168.1.12/24</span> scope global eth0':'2: eth0:  <span class="twarn">belum dikonfigurasi</span>');
+    } else if(nd==='partner'){
+      addL('2: eth0:  inet <span class="tok">203.0.113.2/30</span> scope global eth0');
+      addL('3: eth1:  inet <span class="tok">192.168.2.1/24</span> scope global eth1');
+    } else if(nd==='linclt'){
+      addL('2: eth0:  inet <span class="tok">192.168.2.10/24</span> scope global eth0');
+    } else {
+      const ip=S.nodes[nd]?.ip;
+      addL(ip?`2: eth0:  inet <span class="tok">${ip}/24</span>`:'2: eth0:  <span class="twarn">belum dikonfigurasi</span>');
+    }
+    blank();return;
+  }
+
+  // ── IP ROUTE ──
+  if(cmd.startsWith('ip route')||cmd==='ip r'){
+    if(nd==='lnx01'){
+      if(S.netplanGW){
+        addL(S.gwRouteOK?'<span class="tok">default via 203.0.113.5 dev eth0 proto static</span>':'<span class="ter">default via 203.0.113.99 dev eth0  \u2190 SALAH!</span>');
+        addL('192.168.1.0/24 dev eth1 proto kernel scope link src 192.168.1.1');
+        addL('203.0.113.4/30 dev eth0 proto kernel scope link src 203.0.113.6');
+      } else addL('<span class="twarn">Routing table kosong \u2014 jalankan netplan apply</span>');
+    } else if(nd==='lnx2'){
+      if(S.lnx2OK){addL('<span class="tok">default via 192.168.1.1 dev eth0</span>');addL('192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.11');}
+      else addL('<span class="twarn">default \u2014 tidak ada</span>');
+    } else if(nd==='lnx2b'){
+      if(S.lnx2bOK){addL('<span class="tok">default via 192.168.1.1 dev eth0</span>');addL('192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.12');}
+      else addL('<span class="twarn">default \u2014 tidak ada</span>');
+    } else if(nd==='partner'){
+      addL('<span class="tok">default via 203.0.113.1 dev eth0</span>');
+      addL('192.168.2.0/24 dev eth1 proto kernel scope link src 192.168.2.1');
+      if(S.partnerRouteOK) addL('<span class="tok">192.168.1.0/24 via 203.0.113.6 dev eth0</span>');
+    } else if(nd==='linclt'){
+      addL('<span class="tok">default via 192.168.2.1 dev eth0</span>');
+    } else {
+      addL(`<span class="tok">default via ${S.nodes[nd]?.gw||'?'} dev eth0</span>`);
+    }
+    blank();return;
+  }
+
+  // ── CAT ──
+  if(cmd.startsWith('cat ')){
+    const path=raw.split(' ').slice(1).join(' ').trim();
+    const content=S.files[`${nd}:${path}`]||S.files[path];
+    if(content)content.split('\n').forEach(l=>addL(esc(l)));
+    else addL(`<span class="ter">cat: ${esc(path)}: No such file or directory</span>`);
+    blank();return;
+  }
+
+  // ── NANO ──
+  if(cmd.startsWith('nano ')){
+    const path=raw.split(' ').slice(1).join(' ').trim();
+    openNano(path,S.files[`${nd}:${path}`]||S.files[path]||`# File baru: ${path}`);
+    return;
+  }
+
+  // ── NETPLAN APPLY ──
+  if(cmd==='netplan apply'){
+    const content=S.files[`${nd}:/etc/netplan/00-installer-config.yaml`]||'';
+    if(nd==='lnx01'){
+      const hasWAN=content.includes('203.0.113.6');
+      const hasLAN=content.includes('192.168.1.1');
+      const correctGW=content.includes('203.0.113.5')&&!content.includes('203.0.113.99');
+      if(!hasWAN||!hasLAN){addL('<span class="ter">Error: IP belum lengkap di netplan!</span>');blank();return;}
+      S.netplanGW=true;S.gwRouteOK=correctGW;S.nodes.lnx01.ip='203.0.113.6';
+      addL('<span class="tok">\u2713 eth0: 203.0.113.6/30</span>');
+      addL('<span class="tok">\u2713 eth1: 192.168.1.1/24</span>');
+      if(correctGW){
+        addL('<span class="tok">\u2713 Default route via 203.0.113.5 \u2014 BENAR</span>');
+        award('ip');award('gw-inet');
+        if(S.mode==='trouble') toast('Bug #1 diperbaiki: gateway route sudah benar!','ok');
+      } else {
+        addL('<span class="ter">\u2717 Default route salah! Harus via 203.0.113.5 bukan 203.0.113.99</span>');
+        addL('<span class="twarn">Edit netplan: ubah via: 203.0.113.99 menjadi via: 203.0.113.5</span>');
+      }
+      document.getElementById('tab-lnx01').classList.remove('err');
+      document.getElementById('tab-lnx01').classList.add(correctGW?'warn':'err');
+      updateBadge();
+    } else if(nd==='lnx2'){
+      const hasIP=content.includes('192.168.1.11');
+      const hasDNS=content.includes('192.168.1.20');
+      if(!hasIP){addL('<span class="ter">Error: IP 192.168.1.11 tidak ditemukan!</span>');blank();return;}
+      S.lnx2OK=true;S.nodes.lnx2.ip='192.168.1.11';S.nodes.lnx2.gw='192.168.1.1';
+      if(hasDNS){S.dnsOK=true;S.files['lnx2:/etc/resolv.conf']='nameserver 192.168.1.20\nsearch lab.local';}
+      addL('<span class="tok">\u2713 eth0: 192.168.1.11/24</span>');
+      addL('<span class="tok">\u2713 Gateway: 192.168.1.1</span>');
+      addL(hasDNS?'<span class="tok">\u2713 DNS: 192.168.1.20 (dc01)</span>':'<span class="twarn">! DNS belum ke dc01 — ubah nameservers ke 192.168.1.20</span>');
+      award('lnx2-ip');
+      if(hasDNS){
+        award('dns-resolve');
+        if(S.mode==='trouble') toast('Bug #4 diperbaiki: DNS lnx2 sudah ke dc01!','ok');
+      }
+      document.getElementById('tab-lnx2').className='ntab warn';
+      updateBadge();
+    } else if(nd==='lnx2b'){
+      const hasIP=content.includes('192.168.1.12');
+      if(!hasIP){addL('<span class="ter">Error: IP 192.168.1.12 tidak ditemukan!</span>');blank();return;}
+      S.lnx2bOK=true;S.nodes.lnx2b.ip='192.168.1.12';S.nodes.lnx2b.gw='192.168.1.1';
+      addL('<span class="tok">\u2713 eth0: 192.168.1.12/24</span>');
+      addL('<span class="tok">\u2713 Gateway: 192.168.1.1</span>');
+      award('lnx2b-ip');
+      document.getElementById('tab-lnx2b').className='ntab ok';
+      updateBadge();
+    }
+    blank();return;
+  }
+
+  // ── SYSCTL ──
+  if(cmd==='sysctl net.ipv4.ip_forward'||cmd==='cat /proc/sys/net/ipv4/ip_forward'){
+    addL(S.ipFwd?'<span class="tok">net.ipv4.ip_forward = 1</span>':'<span class="ter">net.ipv4.ip_forward = 0  \u2190 TIDAK AKTIF</span>');
+    blank();return;
+  }
+  if(cmd.includes('net.ipv4.ip_forward=1')||cmd.includes('net.ipv4.ip_forward = 1')){
+    if(nd!=='lnx01'){addL('<span class="ter">Jalankan di lnx01-gw.</span>');blank();return;}
+    if(!S.netplanGW){addL('<span class="ter">Konfigurasi IP dulu dengan netplan apply.</span>');blank();return;}
+    S.ipFwd=true;
+    addL('<span class="tok">net.ipv4.ip_forward = 1</span>');
+    addL('<span class="tok">\u2713 IP Forwarding aktif!</span>');
+    award('fwd');updateBadge();
+    if(S.mode==='trouble') toast('Bug #2 diperbaiki: ip_forward=1 aktif!','ok');
+    blank();return;
+  }
+
+  // ── IPTABLES ──
+  if(cmd.includes('iptables -t nat -l')){
+    addL('Chain POSTROUTING (policy ACCEPT)');
+    addL(S.natOK?'<span class="tok">MASQUERADE  all  0.0.0.0/0  0.0.0.0/0  \u2713</span>':'<span class="twarn">(kosong \u2014 NAT belum dikonfigurasi)</span>');
+    blank();return;
+  }
+  if(cmd.includes('iptables')&&cmd.includes('masquerade')){
+    if(nd!=='lnx01'){addL('<span class="ter">Jalankan di lnx01-gw.</span>');blank();return;}
+    if(!S.ipFwd){addL('<span class="ter">Aktifkan ip_forward dulu!</span>');blank();return;}
+    S.natOK=true;
+    addL('<span class="tok">\u2713 MASQUERADE rule ditambahkan ke POSTROUTING</span>');
+    addL('<span class="tok">\u2713 FORWARD eth1\u2192eth0 aktif</span>');
+    award('nat');
+    if(S.lnx2OK)award('lnx2-ping');
+    document.getElementById('tab-lnx01').className='ntab active ok';
+    updateBadge();
+    if(S.mode==='trouble') toast('Bug #3 diperbaiki: NAT masquerade aktif!','ok');
+    blank();return;
+  }
+
+  // ── PING ──
+  if(cmd.startsWith('ping')){
+    const parts=cmd.split(/\s+/);
+    let target='8.8.8.8',count=4;
+    for(let i=1;i<parts.length;i++){
+      if(parts[i]==='-c'&&parts[i+1])count=parseInt(parts[i+1])||4;
+      else if(!parts[i].startsWith('-'))target=parts[i];
+    }
+    const res=canReach(nd,target);
+    addL(`PING ${target}: 56 data bytes`);
+    if(res.ok){
+      for(let i=1;i<=Math.min(count,4);i++)
+        addL(`<span class="tok">64 bytes from ${target}: icmp_seq=${i} ttl=64 time=${(Math.random()*5+0.5).toFixed(2)} ms</span>`);
+      addL(`<span class="tok">\u2014 ${target}: ${count} packets, 0% loss</span>`);
+      animPkt(nd,target,true);
+      // awards
+      if((target==='8.8.8.8'||target.includes('google'))&&nd==='lnx01') award('gw-inet');
+      if(target==='192.168.1.1'&&nd==='lnx2'){award('lnx2-ping');}
+      if((target==='8.8.8.8'||target.includes('google'))&&nd==='lnx2') award('lnx2-ping');
+      if((target==='192.168.1.11'||target==='192.168.1.12')&&nd==='winclt'){award('winclt-ping');}
+      if((target==='192.168.1.11'||target==='192.168.1.20')&&nd==='lnx2') award('lnx2-lnx2b');
+      if((target==='192.168.1.12'||target==='192.168.1.20')&&nd==='lnx2') award('lnx2-lnx2b');
+      if(target==='192.168.1.11'&&nd==='partner'){award('partner-ping');}
+      if(target==='192.168.1.11'&&nd==='linclt'){award('linclt-ping');updateBadge();}
+    } else {
+      for(let i=1;i<=Math.min(count,3);i++) addL(`<span class="ter">Request timeout icmp_seq ${i}</span>`);
+      addL(`<span class="ter">\u2014 100% packet loss</span>`);
+      if(res.hint) addL(`<span class="twarn">Hint: ${res.hint}</span>`);
+      animPkt(nd,target,false);
+    }
+    blank();return;
+  }
+
+  // ── TRACEROUTE ──
+  if(cmd.startsWith('traceroute')||cmd.startsWith('tracepath')){
+    const target=cmd.split(' ').slice(1).join(' ')||'8.8.8.8';
+    addL(`traceroute to ${target}, 30 hops max`);
+    if(nd==='lnx2'&&S.lnx2OK){
+      addL(` 1  <span class="tok">192.168.1.1</span>  0.5ms  (lnx01-gw)`);
+      if(S.natOK&&S.ipFwd){addL(` 2  203.0.113.5  1.2ms`);addL(` 3  *  *  *`);addL(` 4  ${target}  9ms`);}
+      else addL(` 2  <span class="ter">*  *  *  (NAT/forwarding tidak aktif)</span>`);
+    } else if(nd==='linclt'){
+      addL(` 1  <span class="tok">192.168.2.1</span>  0.3ms  (partner01)`);
+      if(S.partnerRouteOK&&S.natOK&&S.ipFwd){
+        addL(` 2  203.0.113.6  2ms  (lnx01-gw)`);
+        addL(` 3  <span class="tok">192.168.1.11</span>  4ms  (lnx2)`);
+      } else addL(` 2  <span class="ter">*  *  *  (static route/NAT belum aktif)</span>`);
+    } else if(nd==='partner'){
+      addL(` 1  203.0.113.5  0.8ms  (ISP)`);
+      if(S.partnerRouteOK&&S.natOK&&S.ipFwd){addL(` 2  203.0.113.6  1.2ms  (lnx01-gw)`);addL(` 3  ${target}  3ms`);}
+      else addL(` 2  <span class="ter">*  *  *</span>`);
+    } else addL(` 1  <span class="ter">*  *  *  (network unreachable)</span>`);
+    blank();return;
+  }
+
+  // ── DIG / NSLOOKUP ──
+  if(cmd.startsWith('dig')||cmd.startsWith('nslookup')){
+    const domain=cmd.split(/\s+/).find(p=>!p.startsWith('-')&&p!==cmd.split(' ')[0]&&!p.startsWith('@'))||'';
+    if(!S.dc01DNS){addL('<span class="ter">DNS dc01 belum aktif! Jalankan service-start DNS di dc01.</span>');blank();return;}
+    if(nd==='lnx2'&&!S.dnsOK){addL('<span class="ter">resolv.conf masih 8.8.8.8! Harus menunjuk ke 192.168.1.20</span>');blank();return;}
+    if(domain.includes('lab.local')||domain.includes('dc01')||domain.includes('lnx2')||domain.includes('winclt')){
+      addL(';; ANSWER SECTION:');
+      const ip=domain.includes('dc01')?'192.168.1.20':domain.includes('winclt')?'192.168.1.50':domain.includes('lnx2b')?'192.168.1.12':'192.168.1.11';
+      addL(`<span class="tok">${domain||'lab.local'}.  86400 IN A ${ip}</span>`);
+    } else {
+      addL(';; ANSWER SECTION:');addL(`<span class="tok">${domain||'lab.local'}.  300 IN A 142.250.185.78</span>`);
+    }
+    blank();return;
+  }
+
+  // ── TIMEDATECTL ──
+  if(cmd.startsWith('timedatectl')){
+    if(cmd.includes('set-ntp true')){
+      S.ntpOK=true;addL('<span class="tok">\u2713 NTP synchronized: yes</span>');award('ntp');
+    } else {
+      addL(`               Local time: Thu 2026-06-25 08:30:00 WIT`);
+      addL(`                 Timezone: Asia/Makassar (WIT, +0900)`);
+      addL(`<span class="${S.ntpOK?'tok':'ter'}">System clock synchronized: ${S.ntpOK?'yes':'no'}</span>`);
+      addL(`              NTP service: ${S.ntpOK?'active':'inactive'}`);
+    }
+    blank();return;
+  }
+
+  // ── REALM ──
+  if(cmd.startsWith('realm')){
+    if(cmd.includes('discover')){
+      if(S.lnx2OK&&S.ntpOK&&S.dnsOK&&S.dc01AD){
+        addL('lab.local');addL('  type: kerberos');
+        addL('<span class="tok">  configured: kerberos-member available</span>');
+        addL('  domain-controller: dc01.lab.local');
+      } else {
+        addL('<span class="ter">realm: Cannot connect to realm.</span>');
+        if(!S.dc01DNS||!S.dc01AD)addL('<span class="twarn">\u2192 Aktifkan DNS dan AD di dc01 dulu!</span>');
+        if(!S.ntpOK)addL('<span class="twarn">\u2192 timedatectl set-ntp true</span>');
+        if(!S.dnsOK)addL('<span class="twarn">\u2192 resolv.conf harus menunjuk ke 192.168.1.20</span>');
+      }
+    } else if(cmd.includes('join')){
+      if(!S.ntpOK){addL('<span class="ter">ERROR: Kerberos clock skew too great!</span><br><span class="twarn">Jalankan: timedatectl set-ntp true</span>');}
+      else if(!S.lnx2OK){addL('<span class="ter">ERROR: Network unreachable</span>');}
+      else if(!S.dnsOK){addL('<span class="ter">ERROR: Cannot find domain (DNS?)</span><br><span class="twarn">resolv.conf harus ke 192.168.1.20</span>');}
+      else if(!S.dc01AD){addL('<span class="ter">ERROR: Domain controller not responding</span><br><span class="twarn">Aktifkan AD di dc01: service-start AD</span>');}
+      else {
+        addL('Password for Administrator: ');
+        addL('<span class="tok">\u2713 Successfully enrolled machine in realm</span>');
+        addL('<span class="tok">\u2713 lnx2 joined LAB.LOCAL</span>');
+        S.adJoined=true;award('realm');
+        document.getElementById('tab-lnx2').className='ntab active ok';
+        updateBadge();
+      }
+    } else if(cmd.includes('list')){
+      if(S.adJoined){addL('lab.local');addL('<span class="tok">  configured: kerberos-member</span>');addL('  realm-name: LAB.LOCAL');addL('  domain-controller: dc01.lab.local');}
+      else addL('<span class="twarn">(belum join domain)</span>');
+    }
+    blank();return;
+  }
+
+  if(cmd.startsWith('id ')&&cmd.includes('@lab.local')){
+    if(S.adJoined){
+      const user=cmd.split(' ')[1]||'Administrator@LAB.LOCAL';
+      addL(`<span class="tok">uid=10001(${user}) gid=10513 groups=512(Domain Admins@LAB.LOCAL),513(Domain Users@LAB.LOCAL)</span>`);
+      award('id-verify');
+    } else addL('<span class="ter">id: no such user \u2014 belum join domain</span>');
+    blank();return;
+  }
+  if(cmd==='id administrator@lab.local'){
+    if(S.adJoined)addL('<span class="tok">uid=10001(Administrator@LAB.LOCAL) gid=10513 groups=512(Domain Admins)</span>');
+    else addL('<span class="ter">id: no such user \u2014 belum join domain</span>');
+    blank();return;
+  }
+
+  // ── STATIC ROUTE ──
+  if(cmd.includes('ip route add')&&cmd.includes('192.168.1.0/24')&&cmd.includes('203.0.113.6')){
+    S.partnerRouteOK=true;
+    addL('<span class="tok">\u2713 Route 192.168.1.0/24 via 203.0.113.6 ditambahkan</span>');
+    award('partner-rt');updateBadge();blank();return;
+  }
+
+  // ── WINDOWS dc01 ──
+  if(nd==='dc01'){
+    if(cmd==='ipconfig /all'){
+      addL('Windows IP Configuration');
+      addL('  Host Name: DC01  |  Domain: LAB.LOCAL');
+      addL('  IP Address: <span class="tok">192.168.1.20</span>  |  Subnet: 255.255.255.0');
+      addL('  Default Gateway: 192.168.1.1  |  DNS: 127.0.0.1');
+      blank();return;
+    }
+    if(cmd==='service-start dns'){
+      S.dc01DNS=true;
+      addL('<span class="tok">\u2713 DNS Server service started</span>');
+      addL('<span class="tok">\u2713 Zone LAB.LOCAL loaded</span>');
+      addL('<span class="tok">\u2713 Listening on 192.168.1.20:53</span>');
+      award('dc01-dns');
+      document.getElementById('tab-dc01').classList.remove('warn');
+      document.getElementById('tab-dc01').classList.add('ok');
+      updateBadge();blank();return;
+    }
+    if(cmd==='service-start ad'){
+      if(!S.dc01DNS){addL('<span class="ter">Aktifkan DNS dulu: service-start DNS</span>');blank();return;}
+      S.dc01AD=true;
+      addL('<span class="tok">\u2713 Active Directory Domain Services started</span>');
+      addL('<span class="tok">\u2713 Domain: LAB.LOCAL</span>');
+      addL('<span class="tok">\u2713 Kerberos KDC: ACTIVE (port 88)</span>');
+      addL('<span class="tok">\u2713 LDAP: ACTIVE (port 389)</span>');
+      addL('<span class="tok">\u2713 DHCP pool: 192.168.1.100-200</span>');
+      award('dc01-ad');updateBadge();blank();return;
+    }
+    if(cmd==='get-dhcpserverv4scope'||cmd==='get-dhcpserverv4scope'){
+      if(!S.dc01AD){addL('<span class="ter">AD/DHCP belum aktif!</span>');blank();return;}
+      addL('ScopeId       SubnetMask    Name         State');
+      addL('<span class="tok">192.168.1.0   255.255.255.0 LAN Scope    Active</span>');
+      addL('  StartRange: 192.168.1.100   EndRange: 192.168.1.200');
+      award('dc01-dhcp');blank();return;
+    }
+    if(cmd==='net user /domain'||cmd==='get-aduser -filter *'){
+      if(!S.dc01AD){addL('<span class="ter">AD belum aktif.</span>');blank();return;}
+      addL('User accounts for \\\\LAB.LOCAL');
+      addL('<span class="tok">Administrator   Guest   krbtgt</span>');
+      if(S.wincltJoined)addL('<span class="tok">user (winclt domain user)</span>');
+      blank();return;
+    }
+    if(cmd.startsWith('nslookup')){
+      if(!S.dc01DNS){addL('<span class="ter">DNS service belum aktif!</span>');blank();return;}
+      addL('Server: 127.0.0.1');addL(';; ANSWER: lab.local  192.168.1.20');blank();return;
+    }
+    if(cmd==='ss -tulpn'){
+      addL('Netid  State   Port   Process');
+      addL('<span class="tok">tcp    LISTEN  :22    sshd</span>');
+      if(S.dc01DNS)addL('<span class="tok">tcp    LISTEN  :53    dns</span>');
+      if(S.dc01AD){
+        addL('<span class="tok">tcp    LISTEN  :88    kerberos</span>');
+        addL('<span class="tok">tcp    LISTEN  :389   ldap</span>');
+        addL('<span class="tok">tcp    LISTEN  :445   smb</span>');
+        addL('<span class="tok">tcp    LISTEN  :3268  ldap-gc (Global Catalog)</span>');
+        addL('<span class="tok">udp    LISTEN  :67    dhcp-server</span>');
+        award('dc01-dhcp');
+      }
+      blank();return;
+    }
+    addL(`<span class="ter">Perintah tidak dikenal.</span>`);
+    addL(`<span class="tdim">Coba: ipconfig /all, service-start DNS, service-start AD, net user /domain</span>`);
+    blank();return;
+  }
+
+  // ── WINDOWS winclt ──
+  if(nd==='winclt'){
+    if(cmd==='ipconfig /all'){
+      addL('Windows IP Configuration');
+      addL(`  IP Address: <span class="${S.nodes.winclt.ip?'tok':'twarn'}">${S.nodes.winclt.ip||'belum dikonfigurasi'}</span>`);
+      addL(`  Default Gateway: 192.168.1.1  |  DNS: ${S.nodes.winclt.dns||'belum diset'}`);
+      blank();return;
+    }
+    if(cmd.startsWith('ipconfig-set')){
+      const ip=cmd.split(' ')[1]||'192.168.1.50';
+      S.nodes.winclt.ip=ip;S.nodes.winclt.dns='192.168.1.20';
+      addL(`<span class="tok">\u2713 IP: ${ip}/24  GW: 192.168.1.1  DNS: 192.168.1.20</span>`);
+      updateBadge();blank();return;
+    }
+    if(cmd.startsWith('netdom join')){
+      if(!S.nodes.winclt.ip){addL('<span class="ter">Set IP dulu!</span>');blank();return;}
+      if(!S.dc01AD){addL('<span class="ter">AD service dc01 belum aktif!</span>');blank();return;}
+      S.wincltJoined=true;
+      addL('<span class="tok">\u2713 winclt successfully joined domain LAB.LOCAL</span>');
+      addL('<span class="twarn">Restart diperlukan \u2014 ketik: restart</span>');
+      award('winclt-join');
+      document.getElementById('tab-winclt').className='ntab ok';
+      updateBadge();blank();return;
+    }
+    if(cmd==='restart'){
+      addL('<span class="tok">\u2713 winclt online \u2014 joined to LAB.LOCAL</span>');blank();return;
+    }
+    if(cmd.startsWith('ping')){
+      const parts=cmd.split(/\s+/);const target=parts.find(p=>!p.startsWith('-')&&p!==parts[0])||'192.168.1.1';
+      if(!S.nodes.winclt.ip){addL('<span class="ter">IP belum dikonfigurasi!</span>');blank();return;}
+      const ok=canReach('winclt',target);
+      addL(`Pinging ${target} with 32 bytes of data:`);
+      if(ok.ok){
+        for(let i=0;i<4;i++)addL(`<span class="tok">Reply from ${target}: bytes=32 time<1ms TTL=128</span>`);
+        if(target==='192.168.1.11'||target==='192.168.1.12')award('winclt-ping');
+      } else {
+        for(let i=0;i<4;i++)addL(`<span class="ter">Request timed out.</span>`);
+        if(ok.hint)addL(`<span class="twarn">Hint: ${ok.hint}</span>`);
+      }
+      blank();return;
+    }
+    if(cmd.startsWith('nslookup')){
+      if(!S.nodes.winclt.dns){addL('<span class="ter">DNS belum dikonfigurasi! Jalankan ipconfig-set dulu.</span>');blank();return;}
+      const domain=cmd.split(' ')[1]||'lab.local';
+      if(S.dc01DNS){
+        addL(`Server: 192.168.1.20 (dc01)`);
+        const ip=domain.includes('dc01')?'192.168.1.20':domain.includes('winclt')?'192.168.1.50':domain.includes('lnx2b')?'192.168.1.12':domain.includes('lnx2')?'192.168.1.11':'192.168.1.20';
+        addL(`<span class="tok">Name: ${domain}    Address: ${ip}</span>`);
+        award('winclt-dns');
+      } else {
+        addL('<span class="ter">DNS server 192.168.1.20 tidak merespon!</span>');
+        addL('<span class="twarn">Hint: Aktifkan DNS di dc01: service-start DNS</span>');
+      }
+      blank();return;
+    }
+    addL(`<span class="ter">Perintah tidak dikenal.</span>`);
+    addL(`<span class="tdim">Coba: ipconfig /all, ipconfig-set, ping, netdom join</span>`);
+    blank();return;
+  }
+
+  // ── MISC ──
+  if(cmd.startsWith('getent passwd')){
+    if(S.adJoined){
+      addL('<span class="tok">Administrator@LAB.LOCAL:*:10001:10513:Administrator:/home/Administrator@LAB.LOCAL:/bin/bash</span>');
+      award('id-verify');
+    } else addL('<span class="ter">getent: user tidak ditemukan (belum join domain)</span>');
+    blank();return;
+  }
+  if(cmd==='cat /etc/sssd/sssd.conf'){
+    if(S.adJoined){
+      addL('[sssd]');addL('domains = LAB.LOCAL');addL('services = nss, pam');
+      addL('');addL('[domain/LAB.LOCAL]');
+      addL('ad_domain = lab.local');
+      addL('<span class="tok">id_provider = ad</span>');
+      addL('<span class="tok">auth_provider = ad</span>');
+      addL('use_fully_qualified_names = True');
+      addL('fallback_homedir = /home/%u@%d');
+      award('ssh-ad');
+    } else addL('<span class="ter">cat: /etc/sssd/sssd.conf: No such file or directory</span><br><span class="twarn">Hint: realm join dulu!</span>');
+    blank();return;
+  }
+  if(cmd==='systemctl status sssd'){
+    if(S.adJoined){
+      addL('\u25cf sssd.service - System Security Services Daemon');
+      addL('   Loaded: loaded (/lib/systemd/system/sssd.service)');
+      addL('<span class="tok">   Active: active (running)</span>');
+      addL('   Domains: LAB.LOCAL');
+      award('ssh-ad');
+    } else {
+      addL('\u25cf sssd.service');
+      addL('<span class="twarn">   Active: inactive (dead)</span>');
+      addL('<span class="twarn">   Hint: realm join LAB.LOCAL -U Administrator</span>');
+    }
+    blank();return;
+  }
+  if(cmd==='whoami'){addL(S.nodes[nd]?.os==='windows'?'Administrator':'root');blank();return;}
+  if(cmd==='hostname'){addL(nd==='lnx01'?'lnx01':nd);blank();return;}
+  if(cmd==='uname -a'){addL(`Linux ${nd==='lnx01'?'lnx01':nd} 6.1.0-21-amd64 #1 SMP x86_64 GNU/Linux`);blank();return;}
+  if(cmd.startsWith('systemctl')){
+    const svc=cmd.split(' ').slice(2).join(' ')||'ssh';
+    addL(`<span class="tok">\u25cf ${svc}: active (running)</span>`);blank();return;
+  }
+  if(cmd==='ss -tulpn'||cmd.startsWith('ss -')){
+    addL('Netid  State   Port  Process');
+    addL('<span class="tok">tcp    LISTEN  :22   sshd</span>');
+    blank();return;
+  }
+  if(cmd==='iptables-save'||cmd.includes('netfilter-persistent')){
+    addL(S.natOK?'<span class="tok">\u2713 Rules saved to /etc/iptables/rules.v4</span>':'<span class="twarn">Tidak ada rules untuk disimpan.</span>');
+    blank();return;
+  }
+
+  addL(`<span class="ter">bash: ${esc(raw.split(' ')[0])}: command not found</span>`);
+  addL(`<span class="tdim">Ketik 'help' untuk daftar perintah</span>`);blank();
+}
+
+updateQbar();
+document.getElementById('t-inp').focus();
+
+</script>
+</body>
+</html>
